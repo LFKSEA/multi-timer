@@ -66,7 +66,7 @@ input.act { width:170px; margin-top:4px; }
 </style>
 </head>
 <body>
-<h1>Cooking Multi-Timer <small style="font-size:12px;color:#888;font-weight:400">version R76</small></h1>
+<h1>Cooking Multi-Timer <small style="font-size:12px;color:#888;font-weight:400">version R77</small></h1>
 
 
 
@@ -183,7 +183,7 @@ var TUNES = {
 var vol = 0.8, ctx = null, master = null, timers = [], db = null, wl = null;
 var rowsEl = document.getElementById('rows');
 var chkBig = document.getElementById('chkBig'), abSig = '';
-var toneList = [], toneLoaded = false, TONE_SITE = 'https://c57beakman.github.io/interval-alarms/tones/', TONE_API = 'https://api.github.com/repos/C57Beakman/interval-alarms/contents/tones'; function isTone(n) { return String(n).indexOf('T:') === 0; } function toneUrlOf(x) { var n = String(x).replace(/^T:/, ''), i; for (i = 0; i < toneList.length; i++) { if (toneList[i].name === n) { return toneList[i].url; } } return ''; }
+var toneList = [], toneLoaded = false, TONE_SITE = 'https://lfksea.github.io/multi-timer/tones/', TONE_API = 'https://api.github.com/repos/LFKSEA/multi-timer/contents/tones'; function isTone(n) { return String(n).indexOf('T:') === 0; } function toneUrlOf(x) { var n = String(x).replace(/^T:/, ''), i; for (i = 0; i < toneList.length; i++) { if (toneList[i].name === n) { return toneList[i].url; } } return ''; }
 function showErr(m) { }
 function voiceTier(n) { return /\(Premium\)/i.test(n) ? 3 : (/\(Enhanced\)/i.test(n) ? 2 : 1); }
 var chkNote = document.getElementById('chkNote'), chkWake = document.getElementById('chkWake');
@@ -666,8 +666,8 @@ function showFile(t) {
   t.q('.webbox').hidden = (s !== 'Online sound');
 }
 var webList = [], webLoaded = false;
-var WEB_SITE = 'https://c57beakman.github.io/interval-alarms/sounds/';
-var WEB_API = 'https://api.github.com/repos/C57Beakman/interval-alarms/contents/sounds';
+var WEB_SITE = 'https://lfksea.github.io/multi-timer/sounds/';
+var WEB_API = 'https://api.github.com/repos/LFKSEA/multi-timer/contents/sounds';
 function webUrlOf(t) {
   var s = isTone(t.q('.snd').value) ? toneUrlOf(t.q('.snd').value) : t.q('.web').value; if (isTone(t.q('.snd').value)) { return s; }
   return s !== '' ? s : t.q('.url').value.replace(/^\s+|\s+$/g, '');
