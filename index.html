@@ -66,7 +66,7 @@ input.act { width:170px; margin-top:4px; }
 </style>
 </head>
 <body>
-<h1>Cooking Multi-Timer <small style="font-size:12px;color:#888;font-weight:400">version R77</small></h1>
+<h1>Cooking Multi-Timer <small style="font-size:12px;color:#888;font-weight:400">version R78</small></h1>
 
 
 
@@ -97,8 +97,6 @@ input.act { width:170px; margin-top:4px; }
   <button type="button" id="mfPick">Choose starting folder...</button>
   <button type="button" id="mfRe" hidden>Reconnect</button>
   <span id="mfName" class="file">No folder chosen</span>
-  <label class="file" id="mfPathLbl">Folder path to paste in the folder window (Shift+Cmd+G): <input type="text" id="mfPath" size="50" placeholder="e.g. /Users/yourname/Music"></label>
-  <button type="button" id="mfCopy">Copy path</button>
   <span id="mfNote" class="file"></span>
 </div>
 <div id="infoBox" hidden><div class="ib"><h2>How to use Cooking Multi-Timer</h2><div class="itxt">
@@ -137,7 +135,7 @@ input.act { width:170px; margin-top:4px; }
 <h3>Picking a song from your music</h3>
 <p>Choose <b>My audio file</b> in a timer's Ring Sound. What appears next depends on your device and browser.</p>
 <ul>
-<li><b>Computer with Chrome or Edge (Mac or Windows):</b> a <b>Starting folder</b> bar appears under the top controls. Press <b>Choose starting folder</b> and pick the folder that holds your music, such as your Music folder. The page cannot take a typed path, so type it into the folder window instead. On a Mac, press Shift+Cmd+G in that window, paste the path (type your folder path in the box; it is remembered, and the <b>Copy path</b> button copies it), press Return, then press Open. On Windows, click the address bar at the top of the folder window, paste your path (for example C:\Users\yourname\Music), press Enter, then choose Select Folder. The page lists your albums; both Artist-then-Album folders and plain Album folders work.</li>
+<li><b>Computer with Chrome or Edge (Mac or Windows):</b> a <b>Starting folder</b> bar appears under the top controls. Press <b>Choose starting folder</b> and pick the folder that holds your music, such as your Music folder. The folder window opens in your Music folder. Click through to the folder that holds your albums if it is somewhere else (on a Mac you can also press Shift+Cmd+G and type a path), then press Select (Chrome and Edge) or Open. The page lists your albums; both Artist-then-Album folders and plain Album folders work.</li>
 <li>Then, in each timer, choose an <b>Album</b> and then a <b>Song</b>. The song plays as a preview and is kept for that timer. After you reopen the page, press <b>Reconnect</b> once so the page can read the folder again. Songs already chosen keep playing without it. <b>Other file...</b> picks any single file from anywhere, and its window opens in your starting folder.</li>
 <li><b>Computer with Brave:</b> Brave turns the folder feature off by default. Paste brave://flags/#file-system-access-api into the address bar (Brave will not open it from a link), set File System Access API to Enabled, press Relaunch, then reload this page. The Starting folder bar then works as above.</li>
 <li><b>iPhone and iPad (Safari, Chrome or Brave), and Safari or Firefox on a computer:</b> these browsers have no folder picker, so there are no Album and Song lists and the Starting folder bar says so. Press <b>Other file...</b> in a timer and the Files window opens. Tap <b>Browse</b> at the bottom, choose iCloud Drive, OneDrive or On My iPhone, then open your music folder, the artist, the album and the song. Tip: in the Files app, touch and hold your music folder and choose <b>Favorite</b>. It then appears under Favorites when you tap Browse, so you can reach it in one tap.</li>
@@ -787,10 +785,9 @@ function setFile(t, blob, name, store) {
 /* ---------- starting folder > album > song ---------- */
 var CAN_DIR = !!window.showDirectoryPicker;
 var ALB_AUDIO = /\.(mp3|m4a|aac|wav|ogg|aif|aiff|caf|flac)$/i;
-var DEFAULT_PATH = '';
 var rootHandle = null, albums = [], albumsReady = false, scanning = false, scanId = 0;
 var mfName = document.getElementById('mfName'), mfPick = document.getElementById('mfPick'), mfRe = document.getElementById('mfRe');
-var mfPath = document.getElementById('mfPath'), mfCopy = document.getElementById('mfCopy'), mfNote = document.getElementById('mfNote'), mfPathLbl = document.getElementById('mfPathLbl');
+var mfNote = document.getElementById('mfNote');
 function natCmp(a, b) { return String(a).localeCompare(String(b), undefined, { numeric: true, sensitivity: 'base' }); }
 function setNote(s) { mfNote.textContent = s; }
 function updateMf() {
@@ -902,14 +899,7 @@ mfPick.onclick = async function () {
   rootHandle = h; putRoot(h); updateMf(); await scanAlbums();
 };
 mfRe.onclick = function () { connectRoot(true); };
-mfCopy.onclick = function () {
-  mfPath.select();
-  if (mfPath.value.replace(/\s+/g, '') === '') { setNote('Type the path to your music folder in the box first.'); return; }
-  try { navigator.clipboard.writeText(mfPath.value); setNote('Path copied. In the folder window press Shift+Cmd+G, paste it, press Return, then press Open.'); } catch (e) { setNote('Press Cmd+C to copy the selected path.'); }
-};
-mfPath.onchange = function () { try { localStorage.setItem('intervalAlarms.musicPath', mfPath.value); } catch (e) {} };
-try { mfPath.value = localStorage.getItem('intervalAlarms.musicPath') || DEFAULT_PATH; } catch (e) { mfPath.value = DEFAULT_PATH; }
-if (!CAN_DIR) { mfPick.hidden = true; mfCopy.hidden = true; mfPathLbl.hidden = true; setNote('To use your music as a ring sound, press How to Use and follow the steps under Picking a song from your music.'); }
+if (!CAN_DIR) { mfPick.hidden = true; setNote('To use your music as a ring sound, press How to Use and follow the steps under Picking a song from your music.'); }
 updateMf();
 
 /* ---------- screen wake lock ---------- */
