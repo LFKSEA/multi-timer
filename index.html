@@ -66,7 +66,7 @@ input.act { width:170px; margin-top:4px; }
 </style>
 </head>
 <body>
-<h1>Cooking Multi-Timer <small style="font-size:12px;color:#888;font-weight:400">version R78</small></h1>
+<h1>Cooking Multi-Timer <small style="font-size:12px;color:#888;font-weight:400">version R79</small></h1>
 
 
 
@@ -791,7 +791,7 @@ var mfNote = document.getElementById('mfNote');
 function natCmp(a, b) { return String(a).localeCompare(String(b), undefined, { numeric: true, sensitivity: 'base' }); }
 function setNote(s) { mfNote.textContent = s; }
 function updateMf() {
-  mfName.textContent = rootHandle ? rootHandle.name : 'No folder chosen';
+  mfName.textContent = rootHandle ? 'Folder: ' + rootHandle.name : 'No folder chosen';
   mfRe.hidden = !(rootHandle && !albumsReady && !scanning);
 }
 function refreshAll() { timers.forEach(fillAlbum); }
