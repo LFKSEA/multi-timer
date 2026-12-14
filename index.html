@@ -66,7 +66,7 @@ input.act { width:170px; margin-top:4px; }
 </style>
 </head>
 <body>
-<h1>Cooking Multi-Timer <small style="font-size:12px;color:#888;font-weight:400">version R79</small></h1>
+<h1>Cooking Multi-Timer <small style="font-size:12px;color:#888;font-weight:400">version R80</small></h1>
 
 
 
@@ -155,6 +155,7 @@ input.act { width:170px; margin-top:4px; }
 <h3>Good to know</h3>
 <ul>
 <li>Keep this page open. Another tab or app in front is fine, but closing the tab, or putting the computer to sleep, stops the timers.</li>
+<li>While any timer is running, the browser tab's title reads <b>timer running</b> (for example 1 timer running) with a stopwatch, so you can spot the timer tab before you close the browser. When an alarm rings the title changes to Ringing, followed by the timer's name.</li>
 <li>Your settings are saved in your own browser only. Nobody else can see them, and they do not carry over to a private window or another browser.</li>
 <li>Reload the page (Cmd+Shift+R on a Mac) if it looks out of date. The version number is beside the title.</li>
 </ul>
@@ -626,7 +627,8 @@ function tick() {
   });
   try { showAlerts(); } catch (e2) { showErr('alert: ' + e2.message); }
   try { updatePop(now); } catch (e3) { showErr('floating window: ' + e3.message); }
-  document.title = ringing ? ('Ringing: ' + label(ringing)) : (abSig ? 'Time is up' : 'Cooking Multi-Timer');
+  var nRun = timers.filter(function (t) { return t.phase === 'running'; }).length;
+  document.title = ringing ? ('Ringing: ' + label(ringing)) : (abSig ? 'Time is up' : (nRun > 0 ? ('\u23F1 ' + nRun + (nRun === 1 ? ' timer' : ' timers') + ' running - Cooking Multi-Timer') : 'Cooking Multi-Timer'));
 }
 function loadToneList() { var cached = null; try { cached = JSON.parse(window.sessionStorage.getItem('ia.tones') || 'null'); } catch (e) { cached = null; } if (cached && cached.length) { toneList = cached; toneLoaded = true; timers.forEach(function (t) { fillTones(t); }); return; } if (!window.fetch) { toneLoaded = true; timers.forEach(function (t) { fillTones(t); }); return; } window.fetch(TONE_API).then(function (r) { return r.ok ? r.json() : []; }).then(function (a) { toneList = (Array.isArray(a) ? a : []).filter(function (x) { return x.type === 'file' && /\.(mp3|m4a|aac|wav|ogg|aif|aiff)$/i.test(x.name); }).map(function (x) { return { name: x.name.replace(/\.[^.]+$/, ''), url: TONE_SITE + encodeURIComponent(x.name) }; }); if (toneList.length) { try { window.sessionStorage.setItem('ia.tones', JSON.stringify(toneList)); } catch (e2) {} } toneLoaded = true; timers.forEach(function (t) { fillTones(t); }); }).catch(function () { toneLoaded = true; timers.forEach(function (t) { fillTones(t); }); }); }
 /* ---------- saving settings and audio files ---------- */
