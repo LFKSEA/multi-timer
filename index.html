@@ -70,7 +70,7 @@ input.act { width:170px; margin-top:4px; }
 </style>
 </head>
 <body>
-<h1>Cooking Multi-Timer <small style="font-size:12px;color:#888;font-weight:400">version R82</small></h1>
+<h1>Cooking Multi-Timer <small style="font-size:12px;color:#888;font-weight:400">version R83</small></h1>
 
 
 
@@ -93,7 +93,7 @@ input.act { width:170px; margin-top:4px; }
   <label><input type="checkbox" id="chkPrev" checked> Preview sound when chosen</label>
   <label><input type="checkbox" id="chkAutoPop" checked> Open floating window on Start</label>
   <label><input type="checkbox" id="chkBig" checked> Big alert on screen</label>
-  <label><input type="checkbox" id="chkNote"> Pop-up notification</label>
+  <label><input type="checkbox" id="chkNote" checked> Pop-up notification</label>
   <label><input type="checkbox" id="chkWake"> Keep screen awake</label>
 </div>
 <div class="bar" id="mfBar">
@@ -151,7 +151,7 @@ input.act { width:170px; margin-top:4px; }
 <ul>
 <li>A <b>big alert</b> covers the page and stays until you press Dismiss. Untick Big alert on screen to turn it off.</li>
 <li>The <b>floating window</b> is a small window that stays on top of other pages and apps, showing your running timers and a red alert with a Dismiss button. It opens when you press Start, or press Show floating window. It works in Chrome, Brave and Edge. Leave it in a corner of the screen. If you close it, press the button again.</li>
-<li><b>Pop-up notification</b> shows a banner on your computer for each alarm. Your browser will ask permission the first time.</li>
+<li><b>Pop-up notification</b> shows a banner on your computer for each alarm, and it stays until you click it. It is ticked by default. Your browser will ask permission the first time you press Start; choose Allow. If you choose Block, untick the box or change the site's notification setting in the browser.</li>
 <li><b>Speak label after sound</b> makes every alarm speak after its sound: the Action text at each interval, and The (label) is finished when the timer ends.</li>
 <li><b>Volume</b> and <b>Gap between repeats</b> in the top bar adjust loudness and the pause between repeats. Leave the gap blank for the automatic pause.</li>
 <li><b>Keep screen awake</b> asks the browser not to dim the screen while timers run.</li>
@@ -190,6 +190,7 @@ var toneList = [], toneLoaded = false, TONE_SITE = 'https://lfksea.github.io/mul
 function showErr(m) { }
 function voiceTier(n) { return /\(Premium\)/i.test(n) ? 3 : (/\(Enhanced\)/i.test(n) ? 2 : 1); }
 var chkNote = document.getElementById('chkNote'), chkWake = document.getElementById('chkWake');
+var noteAsked = false; function askNote() { if (chkNote.checked && window.Notification && Notification.permission === 'default' && !noteAsked) { noteAsked = true; try { Notification.requestPermission(); } catch (e) {} } }
 function voiceBase(n) { return String(n).replace(/\s*\((Premium|Enhanced)\)\s*$/i, '').toLowerCase(); }
 /* ---------- audio ---------- */
 function audio() {
@@ -422,6 +423,7 @@ function fillTones(t) { var it = toneItems(), sel = t.q('.snd'), prevTone = t.q(
 function msg(t, text) { t.q('.msg').textContent = text || ''; }
 function start(t) {
   var iv, ims, totu = t.q('.totu').value, cnt = 0, tv;
+  askNote();
   msg(t, '');
   if (t.q('.mode').value === '') { msg(t, 'Choose a Ring Timing setting.'); return false; }
   if (t.q('.snd').value === '') { msg(t, 'Choose a sound.'); return false; }
