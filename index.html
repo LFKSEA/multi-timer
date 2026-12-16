@@ -28,7 +28,7 @@ th, td { border:1px solid var(--bd); padding:5px 6px; vertical-align:middle; tex
 th { background:#000DCC; color:#fff; font-weight:700; white-space:nowrap; text-align:center; }
 input[type=text], input[type=number], select { font:inherit; border:1px solid #bbb; border-radius:4px; padding:3px 4px; background:var(--fill); color:#0000cc; }
 input.num { width:64px; }
-input.lab { width:150px; }
+textarea.lab { font:inherit; border:1px solid #bbb; border-radius:4px; padding:3px 4px; background:var(--fill); color:#0000cc; width:150px; box-sizing:border-box; resize:none; vertical-align:middle; }
 .stt { font-weight:600; }
 .s-Running { color:#0E3F22; }
 .s-Ringing { color:#c0392b; }
@@ -70,7 +70,7 @@ input.act { width:170px; margin-top:4px; }
 </style>
 </head>
 <body>
-<h1>Cooking Multi-Timer <small style="font-size:12px;color:#888;font-weight:400">version R83</small></h1>
+<h1>Cooking Multi-Timer <small style="font-size:12px;color:#888;font-weight:400">version R84</small></h1>
 
 
 
@@ -150,7 +150,7 @@ input.act { width:170px; margin-top:4px; }
 <h3>When an alarm rings</h3>
 <ul>
 <li>A <b>big alert</b> covers the page and stays until you press Dismiss. Untick Big alert on screen to turn it off.</li>
-<li>The <b>floating window</b> is a small window that stays on top of other pages and apps, showing your running timers and a red alert with a Dismiss button. It opens when you press Start, or press Show floating window. It works in Chrome, Brave and Edge. Leave it in a corner of the screen. If you close it, press the button again.</li>
+<li>The <b>floating window</b> is a small window that stays on top of other pages and apps, showing your running timers and a red alert with a Dismiss button. It opens when you press Start, or press Show floating window. It works in Chrome, Brave and Edge. It starts small and grows taller as more timers run. If it does not shrink again when timers end, click once inside it. Leave it in a corner of the screen. If you close it, press the button again.</li>
 <li><b>Pop-up notification</b> shows a banner on your computer for each alarm, and it stays until you click it. It is ticked by default. Your browser will ask permission the first time you press Start; choose Allow. If you choose Block, untick the box or change the site's notification setting in the browser.</li>
 <li><b>Speak label after sound</b> makes every alarm speak after its sound: the Action text at each interval, and The (label) is finished when the timer ends.</li>
 <li><b>Volume</b> and <b>Gap between repeats</b> in the top bar adjust loudness and the pause between repeats. Leave the gap blank for the automatic pause.</li>
@@ -536,7 +536,7 @@ function draw(t, now) {
   }
   t.q('.nx').textContent = (t.phase === 'running' && t.nextDue) ? fmt(t.nextDue - now) + ' (' + new Date(t.nextDue).toLocaleTimeString() + ')' : '';
 }
-var pip = null, pipRows = [], popPending = false;
+var pip = null, pipRows = [], popPending = false, pipFitN = -1, pipNeedFit = false;
 function openPop(auto) {
   var dpp = window.documentPictureInPicture;
   if (popPending) { return; }
@@ -546,7 +546,7 @@ function openPop(auto) {
   }
   if (!dpp) { if (!auto) { window.alert('This browser cannot open a floating window. Use the pop-up notification instead.'); } return; }
   popPending = true;
-  dpp.requestWindow({ width: 380, height: 204 }).then(function (w) {
+  dpp.requestWindow({ width: 380, height: 90 }).then(function (w) {
     popPending = false;
     var d = w.document, st = d.createElement('style'), h = d.createElement('div'), box = d.createElement('div');
     st.textContent = 'body{margin:0;font:14px -apple-system,Helvetica,Arial,sans-serif;background:#fafafa;color:#222}' +
@@ -574,13 +574,28 @@ function openPop(auto) {
     e.id = 'e'; e.textContent = 'No timers running.';
     d.body.appendChild(e);
     w.addEventListener('pagehide', function () { pip = null; pipRows = []; });
-    pip = w;
+    d.addEventListener('click', function () { if (pipNeedFit) { fitPop(true); } });
+    pip = w; pipFitN = -1; pipNeedFit = false;
     tick();
   }).catch(function () {
     popPending = false;
     if (!auto) { window.alert('The floating window could not be opened. Press the button again, or use the pop-up notification.'); }
   });
 }
+/* Fit the floating window to the number of timers shown: small when idle, taller as timers start. */
+function fitPop(force) {
+  var n = 0, H, dh, w = pip;
+  if (!w || w.closed) { return; }
+  timers.forEach(function (t) { if (t.phase === 'running' || t.ack) { n++; } });
+  if (n === pipFitN && !force) { return; }
+  H = 34 + (n > 0 ? 56 * n : 46);
+  dh = H - w.innerHeight;
+  pipFitN = n; pipNeedFit = false;
+  if (Math.abs(dh) < 4) { return; }
+  try { w.resizeTo(w.outerWidth, w.outerHeight + dh); } catch (e) {}
+  setTimeout(function () { if (pip === w && !w.closed && Math.abs(H - w.innerHeight) > 6) { pipNeedFit = true; } }, 700);
+}
+document.addEventListener('click', function () { if (pipNeedFit) { fitPop(true); } });
 function updatePop(now) {
   var any = false, d;
   if (pip && pip.closed) { pip = null; pipRows = []; }
@@ -598,6 +613,7 @@ function updatePop(now) {
   });
   d = pip.document.getElementById('e');
   if (d) { d.style.display = any ? 'none' : 'block'; }
+  fitPop(false);
 }
 function showAlerts() {
   var box = document.getElementById('alertBox'), list = document.getElementById('abList');
@@ -928,7 +944,7 @@ function addRow(i) {
   var tr = document.createElement('tr'), t;
   tr.innerHTML =
     '<td><b>' + (i + 1) + '</b></td>' +
-    '<td><input type="text" class="lab" placeholder="Label"></td>' +
+    '<td><textarea class="lab" rows="2" placeholder="Label"></textarea></td>' +
     '<td><input type="number" class="num ev" min="0" step="any"> <select class="evu">' + opts(['seconds', 'minutes', 'hours'], '', true) + '</select><br><input type="text" class="act" placeholder="Action, e.g. Stir"></td>' +
     '<td><input type="number" class="num tot" min="0" step="any"> <select class="totu">' + opts(['seconds', 'minutes', 'hours', 'days', 'No limit'], '', true) + '</select></td>' +
     '<td><select class="mode">' + opts(['Every interval', 'At the end only'], 'At the end only', true) + '</select></td>' +
@@ -992,6 +1008,8 @@ function addRow(i) {
   t.q('.mode').onchange = function () { applyMode(t); save(); };
   applyMode(t);
   ['.lab', '.act', '.ev', '.evu', '.tot', '.totu', '.rep', '.cut'].forEach(function (k) { t.q(k).onchange = save; });
+  t.q('.lab').onkeydown = function (e) { if (e.key === 'Enter') { e.preventDefault(); } };
+  t.q('.lab').oninput = function () { var v = this.value; if (/[\r\n]/.test(v)) { this.value = v.replace(/[\r\n]+/g, ' '); } };
 }
 for (var i = 0; i < N; i++) { addRow(i); }
 restore();
