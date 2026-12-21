@@ -58,7 +58,9 @@ tr.ring { background:#fdecea; }
 .ab button { font-size:16px; padding:8px 16px; }
 .abtn { margin-top:14px; text-align:right; }
 .ai .ac { font-size:22px; font-weight:700; color:#c0392b; }
-input.act { width:170px; margin-top:4px; }
+textarea.act, textarea.tms { font:inherit; border:1px solid #bbb; border-radius:4px; padding:3px 4px; background:var(--fill); color:#0000cc; width:170px; box-sizing:border-box; resize:none; margin-top:4px; vertical-align:top; }
+textarea.tms { display:block; }
+textarea.tms[hidden], input.ev[hidden] { display:none !important; }
 #infoBox { position:fixed; inset:0; background:rgba(0,0,0,0.45); display:flex; align-items:center; justify-content:center; z-index:40; }
 #infoBox[hidden] { display:none; }
 .ib { background:#fff; border:3px solid #2f6fb3; border-radius:12px; padding:18px 24px; width:640px; max-width:94vw; max-height:88vh; display:flex; flex-direction:column; box-shadow:0 8px 40px rgba(0,0,0,0.4); }
@@ -73,7 +75,7 @@ input.act { width:170px; margin-top:4px; }
 </style>
 </head>
 <body>
-<h1>Cooking Multi-Timer <small style="font-size:12px;color:#888;font-weight:400">version R86</small></h1>
+<h1>Cooking Multi-Timer <small style="font-size:12px;color:#888;font-weight:400">version R88</small></h1>
 
 
 
@@ -111,18 +113,26 @@ input.act { width:170px; margin-top:4px; }
 <h3>Setting up a timer</h3>
 <ul>
 <li><b>Timer Label</b>: an optional name, such as Eggs. It appears on the alerts.</li>
-<li><b>Action</b> (the box under Interval Time): what to do when the alarm sounds, such as Stir or Baste. It appears on the big alert, the floating window and the notification, and can be spoken aloud.</li>
-<li><b>Interval Time</b>: how often to ring, in seconds, minutes or hours (at least 10 seconds). It is greyed out when Ring Timing is set to At the end only.</li>
+<li><b>Action</b> (the box under Interval Time): what to do when the alarm sounds, such as Stir or Baste. It appears on the big alert, the floating window and the notification, and can be spoken aloud. With Ring Timing set to At set times, give one action per time, separated by semicolons (add garlic; flip; rest). One action with no semicolon is used for every alarm.</li>
+<li><b>Interval Time</b>: how often to ring, in seconds, minutes or hours (at least 10 seconds). It is greyed out when Ring Timing is set to At the end only. With At set times it is replaced by a Times box (see Alarms at set times).</li>
 <li><b>Total Time</b>: how long the timer runs, in seconds, minutes, hours or days. Choose No limit to keep going until you stop it.</li>
-<li><b>Ring Timing</b>: Every interval sounds an alarm each time the Interval Time passes. At the end only sounds one alarm when the total time is up.</li>
+<li><b>Ring Timing</b>: Every interval sounds an alarm each time the Interval Time passes. At the end only sounds one alarm when the total time is up. At set times sounds an alarm at each exact time you list, such as 20 and 43 minutes after you press Start.</li>
 <li><b>Ring Repeat</b>: how many times each alarm plays (1 to 10), or Until silenced, which repeats the sound until you dismiss it.</li>
 <li><b>Ring Sound</b>: choose Tones, Spoken label, Online sound or My audio file. Tones opens a second list with the simple alarm tones and melodies (Beep, Chime, Bell and so on), plus any sound files kept in the shared tones folder. Choosing a sound plays a short preview. See Choosing a sound and Picking a song from your music below.</li>
+</ul>
+<h3>Alarms at set times</h3>
+<ul>
+<li>Choose <b>At set times</b> in Ring Timing when you want alarms at exact points in a recipe, for example 20 and 43 minutes after you start, instead of equal gaps.</li>
+<li>A <b>Times</b> box then replaces the Interval Time number. Type the times separated by commas. A time with a colon is always hours and minutes: 0:20 is 20 minutes, 1:30 is 1 hour 30 minutes and 2:00 is 2 hours. A plain number uses the unit box beside it, so with minutes, 20, 43 means 20 and 43 minutes. You can mix both styles, in any order. For seconds, use plain numbers with the unit set to seconds.</li>
+<li><b>Actions</b>: in the Action box type one action per time, in the same order and separated by semicolons, such as add garlic; flip; rest. Each alarm shows its own action on the alerts and can speak it. The page sorts the times and keeps each action with its time. One action with no semicolon is used for every alarm.</li>
+<li><b>Total Time</b> is optional. Leave it blank (or choose No limit) and the timer finishes at the last time in your list. If you set it, any times after it are ignored and an alarm rings when the Total Time is reached.</li>
+<li>Times must be at least 10 seconds apart, and the first at least 10 seconds after you press Start. If something is wrong, a message under Status says what to fix.</li>
 </ul>
 <h3>Starting, stopping and resetting</h3>
 <ul>
 <li><b>Start</b> begins that timer. Once a timer has run, finished or been stopped, the button reads <b>Restart</b>: it runs the timer again from the beginning with the same settings, or with any changes you make to the boxes first. If a choice is missing, a message under Status says which one.</li>
 <li><b>Stop</b> ends the timer and silences it.</li>
-<li><b>Reset</b> stops the timer, clears its progress and empties Timer Label, Action, Interval Time, Total Time and the unit boxes. It sets Ring Timing to At the end only and Ring Repeat to Until silenced, and keeps the Ring Sound. The small ▾ button beside Reset opens two choices: <b>Reset, keep sound</b> (same as Reset) and <b>Reset + sound</b>, which also clears the Ring Sound, any chosen audio file or web address, and the Stop after boxes (back to 15 s).</li>
+<li><b>Reset</b> stops the timer, clears its progress and empties Timer Label, Action, Interval Time (or the set times), Total Time and the unit boxes. It sets Ring Timing to At the end only and Ring Repeat to Until silenced, and keeps the Ring Sound. The small ▾ button beside Reset opens two choices: <b>Reset, keep sound</b> (same as Reset) and <b>Reset + sound</b>, which also clears the Ring Sound, any chosen audio file or web address, and the Stop after boxes (back to 15 s).</li>
 <li><b>Start all</b>, <b>Stop all</b>, <b>Reset all</b> and <b>Silence all</b> in the top bar work on every timer. The small ▾ beside <b>Reset all</b> offers the same two choices for every timer: keep the sounds, or clear them too.</li>
 </ul>
 <h3>The columns on the right</h3>
@@ -333,7 +343,7 @@ var synth = null;
 try { synth = window.speechSynthesis || null; } catch (eS0) { synth = null; }
 var chkSpeak = document.getElementById('chkSpeak'), voiceSel = document.getElementById('voice'), rateEl = document.getElementById('rate');
 function speakText(t, fin) {
-  var lab = label(t), act = t.q('.act').value.replace(/^\s+|\s+$/g, '');
+  var lab = label(t), act = t.sched ? (t.action || '') : t.q('.act').value.replace(/^\s+|\s+$/g, '');
   return fin ? 'The ' + lab + ' is finished.' : (act || 'Time is up');
 }
 function speechMs(text) {
@@ -406,12 +416,16 @@ function previewSound(t) {
   if (prev.fail) { prev = null; return; }
   prevTimer = setTimeout(stopPreview, 6000);
 }
+function actionFor(t) {
+  var s;
+  if (t.sched) { s = t.sched[t.n]; return s ? s.act : ''; }
+  return t.q('.act').value.replace(/^\s+|\s+$/g, '');
+}
 function ringNow(t) {
   var rep = t.q('.rep').value;
   var n;
-  startRing(t, rep === 'Until silenced' ? Infinity : parseInt(rep, 10)); t.ring.fin = (t.count > 0 && t.n + 1 >= t.count);
+  t.action = actionFor(t); startRing(t, rep === 'Until silenced' ? Infinity : parseInt(rep, 10)); t.ring.fin = (t.count > 0 && t.n + 1 >= t.count);
   t.alarmText = 'Alarm ' + t.rung + (t.count ? ' of ' + t.count : '') + ' at ' + new Date().toLocaleTimeString();
-  t.action = t.q('.act').value.replace(/^\s+|\s+$/g, '');
   if (chkBig.checked) { t.ack = true; }
   if (chkNote.checked && window.Notification && Notification.permission === 'granted') {
     try {
@@ -424,8 +438,53 @@ function label(t) { return t.q('.lab').value || ('Timer ' + (t.i + 1)); }
 function fillTones(t) { var it = toneItems(), sel = t.q('.snd'), prevTone = t.q('.tone').value, want = (sel.value !== '') ? sel.value : (t.sndWanted !== undefined ? t.sndWanted : ''); if (want.indexOf('T:') !== 0 && TONES.indexOf(want) >= 0 && toneUrlOf(want)) { want = 'T:' + want; } fillOpts(sel, it.concat([['Spoken label', 'Spoken label'], ['Online sound', 'Online sound'], ['My audio file', 'My audio file']])); fillOpts(t.q('.tone'), it); t.q('.tone').value = prevTone; sel.value = want; if (sel.value !== want) { sel.value = ''; if (want.indexOf('T:') === 0 && !toneLoaded) { t.sndWanted = want; } else { t.sndWanted = undefined; if (want.indexOf('T:') === 0) { msg(t, 'The tone ' + want.slice(2) + ' was not found in the tones folder.'); } } } else { t.sndWanted = undefined; } showFile(t); }
 /* ---------- timers ---------- */
 function msg(t, text) { t.q('.msg').textContent = text || ''; }
+/* Alarms at set times: parse the list of times (h:mm, or plain numbers in the unit box) and the matching actions. */
+function parseSet(t) {
+  var raw = t.q('.tms').value.replace(/^\s+|\s+$/g, ''), unit = t.q('.evu').value, ar = t.q('.act').value.replace(/^\s+|\s+$/g, '');
+  var totv = t.q('.tot').value.replace(/^\s+|\s+$/g, ''), totu = t.q('.totu').value;
+  var toks, acts = null, list = [], out = [], keep, tk, m, ms, i, j = 0, cut = 0, tv, prev, gap = Infinity, note = [], dropped, MS = MIN_SEC * 1000;
+  if (raw === '') { return 'Enter the times, for example 0:20, 0:43, 2:00.'; }
+  if (ar.indexOf(';') >= 0) { acts = ar.split(';').map(function (s) { return s.replace(/^\s+|\s+$/g, ''); }); }
+  toks = raw.split(',');
+  for (i = 0; i < toks.length; i++) {
+    tk = toks[i].replace(/\s+/g, '');
+    if (tk === '') { continue; }
+    if (/^\d+:\d{1,2}$/.test(tk)) {
+      m = tk.split(':');
+      if (parseInt(m[1], 10) > 59) { return 'In ' + tk + ' the minutes must be 0 to 59.'; }
+      ms = (parseInt(m[0], 10) * 3600 + parseInt(m[1], 10) * 60) * 1000;
+    } else if (/^\d+(\.\d+)?$/.test(tk)) {
+      if (unit === '') { return 'Pick a unit for the plain numbers, or write every time as h:mm.'; }
+      ms = parseFloat(tk) * UNIT[unit] * 1000;
+    } else { return '"' + tk + '" is not a time. Use h:mm (for example 1:30) or a plain number.'; }
+    list.push({ ms: Math.round(ms), act: acts ? (acts[j] || '') : ar });
+    j++;
+  }
+  if (!list.length) { return 'Enter the times, for example 0:20, 0:43, 2:00.'; }
+  list.sort(function (a, b) { return a.ms - b.ms; });
+  for (i = 0; i < list.length; i++) { if (out.length && out[out.length - 1].ms === list[i].ms) { continue; } out.push(list[i]); }
+  if (totv !== '' && totu === '') { return 'Pick a unit for the total time, or clear the Total Time box.'; }
+  if (totu !== '' && totu !== 'No limit') {
+    tv = parseFloat(totv);
+    if (!(tv > 0)) { return 'Enter a total time, or choose No limit.'; }
+    cut = Math.round(tv * UNIT[totu] * 1000);
+    if (cut < MS) { return 'The total time must be at least ' + MIN_SEC + ' seconds.'; }
+    keep = out.filter(function (e) { return e.ms <= cut; });
+    dropped = out.length - keep.length;
+    if (!keep.length || keep[keep.length - 1].ms !== cut) { keep.push({ ms: cut, act: '' }); note.push('An alarm also rings at the Total Time.'); }
+    if (dropped > 0) { note.unshift(dropped + (dropped === 1 ? ' time' : ' times') + ' after the Total Time ' + (dropped === 1 ? 'was' : 'were') + ' ignored.'); }
+    out = keep;
+  }
+  for (i = 0; i < out.length; i++) {
+    prev = i ? out[i - 1].ms : 0;
+    if (out[i].ms - prev < MS) { return 'Alarms must be at least ' + MIN_SEC + ' seconds apart, and the first at least ' + MIN_SEC + ' seconds after Start.'; }
+    if (out[i].ms - prev < gap) { gap = out[i].ms - prev; }
+  }
+  if (out.length > MAX_ALARMS) { return 'That is more than ' + MAX_ALARMS + ' alarms.'; }
+  return { list: out, gap: gap, note: note.join(' ') };
+}
 function start(t) {
-  var iv, ims, totu = t.q('.totu').value, cnt = 0, tv;
+  var iv, ims, totu = t.q('.totu').value, cnt = 0, tv, sch = null;
   askNote();
   msg(t, '');
   if (t.q('.mode').value === '') { msg(t, 'Choose a Ring Timing setting.'); return false; }
@@ -435,7 +494,11 @@ function start(t) {
     loadWeb(t);
   }
   if (t.q('.rep').value === '') { msg(t, 'Choose a Ring Repeat setting.'); return false; }
-  if (t.q('.mode').value === 'At the end only') {
+  if (t.q('.mode').value === 'At set times') {
+    sch = parseSet(t);
+    if (typeof sch === 'string') { msg(t, sch); return false; }
+    ims = sch.gap; cnt = sch.list.length;
+  } else if (t.q('.mode').value === 'At the end only') {
     tv = parseFloat(t.q('.tot').value);
     if (totu === '') { msg(t, 'Pick a unit for the total time.'); return false; }
     if (totu === 'No limit' || !(tv > 0)) { msg(t, 'Enter a total time. "At the end only" needs one.'); return false; }
@@ -461,10 +524,13 @@ function start(t) {
   stopRing(t);
   t.intervalMs = ims;
   t.count = cnt;
+  t.sched = sch ? sch.list : null;
+  t.endMs = sch ? sch.list[sch.list.length - 1].ms : (cnt > 0 ? cnt * ims : 0);
   t.start = Date.now();
   t.n = 0; t.rung = 0; t.missed = 0;
-  t.nextDue = t.start + ims;
+  t.nextDue = t.start + (t.sched ? t.sched[0].ms : ims);
   t.phase = 'running';
+  if (sch && sch.note) { msg(t, sch.note); }
   wake();
   if (document.getElementById('chkAutoPop').checked && !pip) { openPop(true); }
   return true;
@@ -481,6 +547,7 @@ function resetTimer(t, withSound) {
   msg(t, '');
   t.q('.lab').value = '';
   t.q('.act').value = '';
+  t.q('.tms').value = ''; t.sched = null; t.endMs = 0;
   t.q('.ev').value = '';
   t.q('.tot').value = '';
   t.q('.evu').value = '';
@@ -498,7 +565,7 @@ function serve(t, now) {
     if (now - t.nextDue <= grace) { t.rung++; ringNow(t); } else { t.missed++; }
     t.n++;
     if (t.count > 0 && t.n >= t.count) { t.nextDue = 0; t.phase = 'finished'; }
-    else { t.nextDue = t.start + (t.n + 1) * t.intervalMs; }
+    else { t.nextDue = t.sched ? t.start + t.sched[t.n].ms : t.start + (t.n + 1) * t.intervalMs; }
   }
 }
 function fmt(ms) {
@@ -506,8 +573,9 @@ function fmt(ms) {
   return h + ':' + (m < 10 ? '0' : '') + m + ':' + (x < 10 ? '0' : '') + x;
 }
 var NAMES = { ready: 'Ready', running: 'Running', finished: 'Finished', stopped: 'Stopped' };
+function endMsOf(t) { return t.sched ? t.endMs : t.count * t.intervalMs; }
 function endText(t) {
-  var d = new Date(t.start + t.count * t.intervalMs), s = d.toLocaleTimeString();
+  var d = new Date(t.start + endMsOf(t)), s = d.toLocaleTimeString();
   if (d.toDateString() !== new Date().toDateString()) { s = d.toLocaleDateString(undefined, { weekday: 'short' }) + ' ' + s; }
   return s;
 }
@@ -528,10 +596,10 @@ function draw(t, now) {
   paintRow(t);
   t.q('.rg').textContent = live ? (t.count > 0 ? endText(t) : 'No end') : '';
   if (live && t.count > 0) {
-    p = t.phase === 'finished' ? 1 : Math.min(1, (now - t.start) / (t.count * t.intervalMs));
+    p = t.phase === 'finished' ? 1 : Math.min(1, (now - t.start) / endMsOf(t));
     t.q('.pg').value = p;
     t.q('.pc').textContent = Math.floor(p * 100) + '%';
-    t.q('.lf').textContent = t.phase === 'finished' ? '0:00:00' : fmt(t.start + t.count * t.intervalMs - now);
+    t.q('.lf').textContent = t.phase === 'finished' ? '0:00:00' : fmt(t.start + endMsOf(t) - now);
   } else {
     t.q('.pg').value = 0;
     t.q('.pc').textContent = '';
@@ -610,7 +678,7 @@ function updatePop(now) {
     any = true;
     o.n.textContent = label(t) + (t.ack && t.action ? ' - ' + t.action : '');
     o.i.textContent = t.ack ? (t.alarmText + (t.phase === 'finished' ? ' - finished' : '')) :
-      ('Next alarm in ' + fmt(t.nextDue - now) + (t.count ? ('   |   left ' + fmt(t.start + t.count * t.intervalMs - now)) : ''));
+      ('Next alarm in ' + fmt(t.nextDue - now) + (t.count ? ('   |   left ' + fmt(t.start + endMsOf(t) - now)) : ''));
     o.r.className = t.ack ? 'r a' : 'r';
     o.b.style.display = t.ack ? '' : 'none';
   });
@@ -660,7 +728,7 @@ function loadToneList() { var cached = null; try { cached = JSON.parse(window.se
 function save() {
   var a = timers.map(function (t) {
     return { lab: t.q('.lab').value, ev: t.q('.ev').value, evu: t.q('.evu').value, tot: t.q('.tot').value,
-             totu: t.q('.totu').value, mode: t.q('.mode').value, rep: t.q('.rep').value, snd: (t.q('.snd').value !== '' ? t.q('.snd').value : (t.sndWanted || '')), cut: t.q('.cut').value, act: t.q('.act').value,
+             totu: t.q('.totu').value, mode: t.q('.mode').value, rep: t.q('.rep').value, snd: (t.q('.snd').value !== '' ? t.q('.snd').value : (t.sndWanted || '')), cut: t.q('.cut').value, act: t.q('.act').value, tms: t.q('.tms').value,
              web: t.q('.web').value, url: t.q('.url').value, wcut: t.q('.wcut').value, alb: t.albWanted || '', trk: t.trkWanted || '' };
   });
   try { localStorage.setItem(STORE, JSON.stringify(a)); } catch (e) {}
@@ -673,7 +741,7 @@ function restore() {
     var o = a[i];
     if (!o) { return; }
     if (o.web !== undefined && o.web !== null) { t.webWanted = o.web; }
-    ['lab', 'ev', 'evu', 'tot', 'totu', 'mode', 'rep', 'snd', 'cut', 'url', 'wcut', 'act'].forEach(function (k) {
+    ['lab', 'ev', 'evu', 'tot', 'totu', 'mode', 'rep', 'snd', 'cut', 'url', 'wcut', 'act', 'tms'].forEach(function (k) {
       if (o[k] !== undefined && o[k] !== null && !((k === 'mode' || k === 'rep') && o[k] === '')) { t.q('.' + k).value = o[k]; }
     });
     if (o.snd !== undefined && o.snd !== null && o.snd !== '') { t.sndWanted = o.snd; } t.albWanted = o.alb || ''; t.trkWanted = o.trk || ''; showFile(t); fillAlbum(t);
@@ -681,9 +749,11 @@ function restore() {
   });
 }
 function applyMode(t) {
-  var endOnly = (t.q('.mode').value === 'At the end only');
+  var m = t.q('.mode').value, endOnly = (m === 'At the end only'), sets = (m === 'At set times');
+  t.q('.ev').hidden = sets; t.q('.tms').hidden = !sets;
   t.q('.ev').disabled = endOnly;
   t.q('.evu').disabled = endOnly;
+  t.q('.act').placeholder = sets ? 'Actions, e.g. add garlic; flip; rest' : 'Action, e.g. Stir';
 }
 function showFile(t) {
   var s = t.q('.snd').value, g, w = t.sndWanted || ''; if (s !== '') { if (TONES.indexOf(s) >= 0 || isTone(s)) { t.q('.grp').value = 'Tones'; t.q('.tone').value = s; } else { t.q('.grp').value = s; } } else if (w !== '' && (isTone(w) || TONES.indexOf(w) >= 0)) { t.q('.grp').value = 'Tones'; } g = t.q('.grp').value; t.q('.tonebox').hidden = (g !== 'Tones');
@@ -948,9 +1018,9 @@ function addRow(i) {
   tr.innerHTML =
     '<td><b>' + (i + 1) + '</b></td>' +
     '<td><textarea class="lab" rows="2" placeholder="Label"></textarea></td>' +
-    '<td><input type="number" class="num ev" min="0" step="any"> <select class="evu">' + opts(['seconds', 'minutes', 'hours'], '', true) + '</select><br><input type="text" class="act" placeholder="Action, e.g. Stir"></td>' +
+    '<td><input type="number" class="num ev" min="0" step="any"> <select class="evu">' + opts(['seconds', 'minutes', 'hours'], '', true) + '</select><br><textarea class="tms" rows="2" placeholder="Times, e.g. 0:20, 0:43, 2:00" hidden></textarea><textarea class="act" rows="2" placeholder="Action, e.g. Stir"></textarea></td>' +
     '<td><input type="number" class="num tot" min="0" step="any"> <select class="totu">' + opts(['seconds', 'minutes', 'hours', 'days', 'No limit'], '', true) + '</select></td>' +
-    '<td><select class="mode">' + opts(['Every interval', 'At the end only'], 'At the end only', true) + '</select></td>' +
+    '<td><select class="mode">' + opts(['Every interval', 'At the end only', 'At set times'], 'At the end only', true) + '</select></td>' +
     '<td><select class="rep">' + opts(['1', '2', '3', '4', '5', '6', '7', '8', '9', '10', 'Until silenced'], 'Until silenced', true) + '</select></td>' +
     '<td><select class="grp">' + opts(['Tones', 'Spoken label', 'Online sound', 'My audio file'], '', true) + '</select>' +' <div class="tonebox" style="margin-top:4px" hidden><select class="tone">' + opts(TONES, '', true) + '</select></div><select class="snd" hidden>' + opts(SOUNDS, '', true) + '</select>' +
     '<div class="filebox" hidden><div class="albbox"><select class="alb"></select> <select class="trk"></select></div><button type="button" class="pick">Other file...</button> <button type="button" class="rmf">Clear</button> <span class="fname file">No file chosen</span><br>' +
@@ -1010,16 +1080,20 @@ function addRow(i) {
   t.q('.wcut').onchange = save;
   t.q('.mode').onchange = function () { applyMode(t); save(); };
   applyMode(t);
-  ['.lab', '.act', '.ev', '.evu', '.tot', '.totu', '.rep', '.cut'].forEach(function (k) { t.q(k).onchange = save; });
+  ['.lab', '.act', '.tms', '.ev', '.evu', '.tot', '.totu', '.rep', '.cut'].forEach(function (k) { t.q(k).onchange = save; });
   t.q('.lab').onkeydown = function (e) { if (e.key === 'Enter') { e.preventDefault(); } };
   t.q('.lab').oninput = function () { var v = this.value; if (/[\r\n]/.test(v)) { this.value = v.replace(/[\r\n]+/g, ' '); } };
+  t.q('.act').onkeydown = function (e) { if (e.key === 'Enter') { e.preventDefault(); } };
+  t.q('.act').oninput = function () { var v = this.value; if (/[\r\n]/.test(v)) { this.value = v.replace(/[\r\n]+/g, ' '); } };
+  t.q('.tms').onkeydown = function (e) { if (e.key === 'Enter') { e.preventDefault(); } };
+  t.q('.tms').oninput = function () { var v = this.value; if (/[\r\n]/.test(v)) { this.value = v.replace(/[\r\n]+/g, ' '); } };
 }
 for (var i = 0; i < N; i++) { addRow(i); }
 restore();
 var rsMenu = document.createElement('div'), rsTimer = null; rsMenu.id = 'rsMenu'; rsMenu.hidden = true; rsMenu.innerHTML = '<button type="button" id="rsKeep">Reset, keep sound</button><button type="button" id="rsAll">Reset + sound</button>'; document.body.appendChild(rsMenu); function closeRsMenu() { rsMenu.hidden = true; rsTimer = null; } function openRsMenu(t, btn) { var b = btn.getBoundingClientRect(), x; rsTimer = t; rsMenu.hidden = false; x = b.left + window.pageXOffset; x = Math.min(x, document.documentElement.clientWidth + window.pageXOffset - rsMenu.offsetWidth - 8); rsMenu.style.left = Math.max(4, x) + 'px'; rsMenu.style.top = (b.bottom + window.pageYOffset + 2) + 'px'; } document.getElementById('rsKeep').onclick = function () { var t = rsTimer; closeRsMenu(); if (t === 'all') { document.getElementById('resetAll').click(); } else if (t) { resetTimer(t); tick(); } }; document.getElementById('rsAll').onclick = function () { var t = rsTimer; closeRsMenu(); if (!t) { return; } if (t === 'all') { if (window.confirm('Reset all ten timers and clear their sounds, including any chosen audio files?')) { timers.forEach(function (x) { resetTimer(x, true); }); tick(); } return; } if (t.buffer && !window.confirm('This also removes the audio file chosen for timer ' + (t.i + 1) + '. Continue?')) { return; } resetTimer(t, true); tick(); }; document.addEventListener('click', function (e) { if (!rsMenu.hidden && !rsMenu.contains(e.target)) { closeRsMenu(); } }); document.addEventListener('keydown', function (e) { if (e.key === 'Escape') { closeRsMenu(); } }); window.addEventListener('resize', closeRsMenu); window.addEventListener('scroll', closeRsMenu, true);
 document.getElementById('startAll').onclick = function () {
   timers.forEach(function (t) {
-    if (t.q('.ev').value !== '' || (t.q('.mode').value === 'At the end only' && t.q('.tot').value !== '')) { start(t); }
+    if (t.q('.ev').value !== '' || (t.q('.mode').value === 'At set times' && t.q('.tms').value !== '') || (t.q('.mode').value === 'At the end only' && t.q('.tot').value !== '')) { start(t); }
   });
   save();
 };
