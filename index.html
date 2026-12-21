@@ -29,7 +29,7 @@ th { background:#000DCC; color:#fff; font-weight:700; white-space:nowrap; text-a
 input[type=text], input[type=number], select { font:inherit; border:1px solid #bbb; border-radius:4px; padding:3px 4px; background:var(--fill); color:#0000cc; }
 input.num { width:64px; }
 input[type=number]:disabled, input[type=text]:disabled, select:disabled, textarea:disabled { background:#d2d2d2 !important; color:#777777 !important; -webkit-text-fill-color:#777777; border-color:#a8a8a8; opacity:1; cursor:not-allowed; }
-input.ev:disabled, select.evu:disabled { pointer-events:none; } td.offc { cursor:not-allowed; }
+input.ev:disabled, select.evu:disabled, textarea.act:disabled { pointer-events:none; } td.offc { cursor:not-allowed; }
 #ivTip { position:fixed; z-index:60; background:#333333; color:#ffffff; padding:8px 12px; border-radius:6px; font-size:14px; max-width:290px; box-shadow:0 3px 12px rgba(0,0,0,0.35); } #ivTip[hidden] { display:none; }
 textarea.lab { font:inherit; border:1px solid #bbb; border-radius:4px; padding:3px 4px; background:var(--fill); color:#0000cc; width:150px; box-sizing:border-box; resize:none; vertical-align:middle; }
 .stt { font-weight:600; }
@@ -84,7 +84,7 @@ td.nx { white-space:pre-line; }
 </style>
 </head>
 <body>
-<h1>Cooking Multi-Timer <small style="font-size:12px;color:#888;font-weight:400">version R94</small></h1>
+<h1>Cooking Multi-Timer <small style="font-size:12px;color:#888;font-weight:400">version R95</small></h1>
 
 
 
@@ -122,8 +122,8 @@ td.nx { white-space:pre-line; }
 <h3>Setting up a timer</h3>
 <ul>
 <li><b>Timer Label</b>: an optional name, such as Eggs. It appears on the alerts.</li>
-<li><b>Action</b> (the box under Interval Time): what to do when the alarm sounds, such as Stir or Baste. It appears on the big alert, the floating window and the notification, and can be spoken aloud. With Ring Timing set to Step table, each step has its own action in the Edit steps table.</li>
-<li><b>Interval Time</b>: how often to ring, in seconds, minutes or hours (at least 10 seconds). It is greyed out when Ring Timing is set to At the end only. With Step table it is replaced by an Edit steps button (see Step table below). When Ring Timing is At the end only, the boxes are greyed out and clicking them shows a note to choose Equal interval or Step table.</li>
+<li><b>Action</b> (the box under Interval Time): what to do when the alarm sounds, such as Stir or Baste. It appears on the big alert, the floating window and the notification, and can be spoken aloud. With Ring Timing set to At the end only the Action box is greyed out and not used. With Ring Timing set to Step table, each step has its own action in the Edit steps table.</li>
+<li><b>Interval Time</b>: how often to ring, in seconds, minutes or hours (at least 10 seconds). It is greyed out when Ring Timing is set to At the end only. With Step table it is replaced by an Edit steps button (see Step table below). When Ring Timing is At the end only, the boxes and the Action box are greyed out and cannot be selected. Clicking them shows a note to set Ring Timing to equal interval or step table.</li>
 <li><b>Total Time</b>: how long the timer runs, in seconds, minutes, hours or days. Choose No limit to keep going until you stop it. With Ring Timing set to Step table it is filled in from the last step (see Step table below).</li>
 <li><b>Ring Timing</b>: Equal interval sounds an alarm each time the Interval Time passes. At the end only sounds one alarm when the total time is up. Step table sounds an alarm at each step of a list you build with the Edit steps button, for example 5 and 20 minutes after you press Start (see Step table below).</li>
 <li><b>Ring Repeat</b>: how many times each alarm plays (1 to 10), or Until silenced, which repeats the sound until you dismiss it.</li>
@@ -360,7 +360,7 @@ var synth = null;
 try { synth = window.speechSynthesis || null; } catch (eS0) { synth = null; }
 var chkSpeak = document.getElementById('chkSpeak'), voiceSel = document.getElementById('voice'), rateEl = document.getElementById('rate');
 function speakText(t, fin) {
-  var lab = label(t), act = t.sched ? (t.action || '') : t.q('.act').value.replace(/^\s+|\s+$/g, '');
+  var lab = label(t), act = t.sched ? (t.action || '') : (t.q('.mode').value === 'At the end only' ? '' : t.q('.act').value).replace(/^\s+|\s+$/g, '');
   return (fin && !(t.sched && act)) ? 'The ' + lab + ' is finished.' : (act || 'Time is up');
 }
 function speechMs(text) {
@@ -436,7 +436,7 @@ function previewSound(t) {
 function actionFor(t) {
   var s;
   if (t.sched) { s = t.sched[t.n]; return s ? s.act : ''; }
-  return t.q('.act').value.replace(/^\s+|\s+$/g, '');
+  return t.q('.mode').value === 'At the end only' ? '' : t.q('.act').value.replace(/^\s+|\s+$/g, '');
 }
 function ringNow(t) {
   var rep = t.q('.rep').value;
@@ -887,7 +887,7 @@ function applyMode(t) {
   t.q('.ev').hidden = stp; t.q('.evu').hidden = stp; t.q('.act').hidden = stp;
   t.q('.stb').hidden = !stp; t.q('.stsum').hidden = !stp;
   t.q('.ev').disabled = endOnly;
-  t.q('.evu').disabled = endOnly;
+  t.q('.evu').disabled = endOnly; t.q('.act').disabled = endOnly;
   t.q('.ev').parentNode.classList.toggle('offc', endOnly);
   t.q('.tot').disabled = stp; t.q('.totu').disabled = stp;
   if (stp) { t.totAuto = true; syncStepTotal(t); } else if (t.totAuto) { t.totAuto = false; t.q('.tot').value = ''; t.q('.totu').value = ''; }
@@ -1154,7 +1154,7 @@ var ivTip = document.getElementById('ivTip'), ivTimer = null;
 function hideIvTip() { ivTip.hidden = true; if (ivTimer) { clearTimeout(ivTimer); ivTimer = null; } }
 function showIvTip(x, y) {
   var w, h;
-  ivTip.textContent = 'Ring Timing is At the end only, so there is no interval. Choose Equal interval or Step table in Ring Timing to add interval times.';
+  ivTip.textContent = 'Set “Ring Timing” to “equal interval” or “step table” to add intervals.';
   ivTip.hidden = false;
   w = ivTip.offsetWidth; h = ivTip.offsetHeight;
   ivTip.style.left = Math.max(8, Math.min(x + 12, window.innerWidth - w - 8)) + 'px';
@@ -1239,8 +1239,7 @@ function addRow(i) {
   t.q('.act').oninput = function () { var v = this.value; if (/[\r\n]/.test(v)) { this.value = v.replace(/[\r\n]+/g, ' '); } };
   t.q('.stb').onclick = function () { openSteps(t); };
   t.q('.ev').parentNode.onclick = function (e) {
-    if (t.q('.mode').value !== 'At the end only') { return; }
-    if (inRect(t.q('.ev').getBoundingClientRect(), e.clientX, e.clientY) || inRect(t.q('.evu').getBoundingClientRect(), e.clientX, e.clientY)) { showIvTip(e.clientX, e.clientY); }
+    if (t.q('.mode').value === 'At the end only') { showIvTip(e.clientX, e.clientY); }
   };
 }
 for (var i = 0; i < N; i++) { addRow(i); }
