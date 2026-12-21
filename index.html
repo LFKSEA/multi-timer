@@ -61,6 +61,7 @@ tr.ring { background:#fdecea; }
 textarea.act, textarea.tms { font:inherit; border:1px solid #bbb; border-radius:4px; padding:3px 4px; background:var(--fill); color:#0000cc; width:170px; box-sizing:border-box; resize:none; margin-top:4px; vertical-align:top; }
 textarea.tms { display:block; }
 textarea.tms[hidden], input.ev[hidden] { display:none !important; }
+td.nx { white-space:pre-line; }
 #infoBox { position:fixed; inset:0; background:rgba(0,0,0,0.45); display:flex; align-items:center; justify-content:center; z-index:40; }
 #infoBox[hidden] { display:none; }
 .ib { background:#fff; border:3px solid #2f6fb3; border-radius:12px; padding:18px 24px; width:640px; max-width:94vw; max-height:88vh; display:flex; flex-direction:column; box-shadow:0 8px 40px rgba(0,0,0,0.4); }
@@ -75,7 +76,7 @@ textarea.tms[hidden], input.ev[hidden] { display:none !important; }
 </style>
 </head>
 <body>
-<h1>Cooking Multi-Timer <small style="font-size:12px;color:#888;font-weight:400">version R88</small></h1>
+<h1>Cooking Multi-Timer <small style="font-size:12px;color:#888;font-weight:400">version R90</small></h1>
 
 
 
@@ -113,10 +114,10 @@ textarea.tms[hidden], input.ev[hidden] { display:none !important; }
 <h3>Setting up a timer</h3>
 <ul>
 <li><b>Timer Label</b>: an optional name, such as Eggs. It appears on the alerts.</li>
-<li><b>Action</b> (the box under Interval Time): what to do when the alarm sounds, such as Stir or Baste. It appears on the big alert, the floating window and the notification, and can be spoken aloud. With Ring Timing set to At set times, give one action per time, separated by semicolons (add garlic; flip; rest). One action with no semicolon is used for every alarm.</li>
-<li><b>Interval Time</b>: how often to ring, in seconds, minutes or hours (at least 10 seconds). It is greyed out when Ring Timing is set to At the end only. With At set times it is replaced by a Times box (see Alarms at set times).</li>
+<li><b>Action</b> (the box under Interval Time): what to do when the alarm sounds, such as Stir or Baste. It appears on the big alert, the floating window and the notification, and can be spoken aloud. With Ring Timing set to At set times or Gaps between actions, give one action per time, separated by semicolons (add garlic; flip; rest). One action with no semicolon is used for every alarm.</li>
+<li><b>Interval Time</b>: how often to ring, in seconds, minutes or hours (at least 10 seconds). It is greyed out when Ring Timing is set to At the end only. With At set times or Gaps between actions it is replaced by a Times box (see Alarms at set times and Gaps between actions).</li>
 <li><b>Total Time</b>: how long the timer runs, in seconds, minutes, hours or days. Choose No limit to keep going until you stop it.</li>
-<li><b>Ring Timing</b>: Every interval sounds an alarm each time the Interval Time passes. At the end only sounds one alarm when the total time is up. At set times sounds an alarm at each exact time you list, such as 20 and 43 minutes after you press Start.</li>
+<li><b>Ring Timing</b>: Every interval sounds an alarm each time the Interval Time passes. At the end only sounds one alarm when the total time is up. At set times sounds an alarm at each exact time you list, such as 20 and 43 minutes after you press Start. Gaps between actions sounds each alarm a set time after the one before it, for example 0, 5, 7 and 8 minutes for saute, then add each vegetable.</li>
 <li><b>Ring Repeat</b>: how many times each alarm plays (1 to 10), or Until silenced, which repeats the sound until you dismiss it.</li>
 <li><b>Ring Sound</b>: choose Tones, Spoken label, Online sound or My audio file. Tones opens a second list with the simple alarm tones and melodies (Beep, Chime, Bell and so on), plus any sound files kept in the shared tones folder. Choosing a sound plays a short preview. See Choosing a sound and Picking a song from your music below.</li>
 </ul>
@@ -126,7 +127,15 @@ textarea.tms[hidden], input.ev[hidden] { display:none !important; }
 <li>A <b>Times</b> box then replaces the Interval Time number. Type the times separated by commas. A time with a colon is always hours and minutes: 0:20 is 20 minutes, 1:30 is 1 hour 30 minutes and 2:00 is 2 hours. A plain number uses the unit box beside it, so with minutes, 20, 43 means 20 and 43 minutes. You can mix both styles, in any order. For seconds, use plain numbers with the unit set to seconds.</li>
 <li><b>Actions</b>: in the Action box type one action per time, in the same order and separated by semicolons, such as add garlic; flip; rest. Each alarm shows its own action on the alerts and can speak it. The page sorts the times and keeps each action with its time. One action with no semicolon is used for every alarm.</li>
 <li><b>Total Time</b> is optional. Leave it blank (or choose No limit) and the timer finishes at the last time in your list. If you set it, any times after it are ignored and an alarm rings when the Total Time is reached.</li>
-<li>Times must be at least 10 seconds apart, and the first at least 10 seconds after you press Start. If something is wrong, a message under Status says what to fix.</li>
+<li>Times must be at least 10 seconds apart, and the first at least 10 seconds after you press Start. A first time of 0 is the starting step: it does not ring, it just shows as Now so you know what to do first. If something is wrong, a message under Status says what to fix.</li>
+</ul>
+<h3>Gaps between actions</h3>
+<ul>
+<li>Choose <b>Gaps between actions</b> when a recipe tells you how long after the previous step to do the next one, for example saute the onion, then add the eggplant 5 minutes later, the green pepper 7 minutes after that, and the zucchini 8 minutes after that.</li>
+<li>In the Times box type the gaps separated by commas, in the order of the steps: 0, 5, 7, 8. A first 0 is the starting step: it does not ring, it shows as Now (here, saute onion) so you know what to do first. The first alarm is the next number, measured from Start. Every later number is the wait after the step before it. The page adds them up for you (here the alarms ring at 5, 12 and 20 minutes, for add eggplant, add green pepper and add zucchini). Without a 0 first, the first number is simply the wait from Start to the first alarm.</li>
+<li>Colons and units work as for At set times: 0:05 is 5 minutes and a plain number uses the unit box. Type the actions in the Action box in the same order, separated by semicolons: saute onion; add eggplant; add green pepper; add zucchini.</li>
+<li>The <b>Next alarm in</b> column shows the step you are on now (Now) and the next action (Next), and so does the floating window, so you can see what you are doing and what is coming.</li>
+<li>Total Time is optional and works as in At set times. The timer finishes at the last step.</li>
 </ul>
 <h3>Starting, stopping and resetting</h3>
 <ul>
@@ -344,7 +353,7 @@ try { synth = window.speechSynthesis || null; } catch (eS0) { synth = null; }
 var chkSpeak = document.getElementById('chkSpeak'), voiceSel = document.getElementById('voice'), rateEl = document.getElementById('rate');
 function speakText(t, fin) {
   var lab = label(t), act = t.sched ? (t.action || '') : t.q('.act').value.replace(/^\s+|\s+$/g, '');
-  return fin ? 'The ' + lab + ' is finished.' : (act || 'Time is up');
+  return (fin && !(t.sched && act)) ? 'The ' + lab + ' is finished.' : (act || 'Time is up');
 }
 function speechMs(text) {
   var words = text.split(' ').length, r = parseFloat(rateEl.value) || 1;
@@ -424,7 +433,7 @@ function actionFor(t) {
 function ringNow(t) {
   var rep = t.q('.rep').value;
   var n;
-  t.action = actionFor(t); startRing(t, rep === 'Until silenced' ? Infinity : parseInt(rep, 10)); t.ring.fin = (t.count > 0 && t.n + 1 >= t.count);
+  t.action = actionFor(t); if (t.sched) { t.cur = t.action; } startRing(t, rep === 'Until silenced' ? Infinity : parseInt(rep, 10)); t.ring.fin = (t.count > 0 && t.n + 1 >= t.count);
   t.alarmText = 'Alarm ' + t.rung + (t.count ? ' of ' + t.count : '') + ' at ' + new Date().toLocaleTimeString();
   if (chkBig.checked) { t.ack = true; }
   if (chkNote.checked && window.Notification && Notification.permission === 'granted') {
@@ -440,10 +449,11 @@ function fillTones(t) { var it = toneItems(), sel = t.q('.snd'), prevTone = t.q(
 function msg(t, text) { t.q('.msg').textContent = text || ''; }
 /* Alarms at set times: parse the list of times (h:mm, or plain numbers in the unit box) and the matching actions. */
 function parseSet(t) {
+  var gaps = (t.q('.mode').value === 'Gaps between actions');
   var raw = t.q('.tms').value.replace(/^\s+|\s+$/g, ''), unit = t.q('.evu').value, ar = t.q('.act').value.replace(/^\s+|\s+$/g, '');
   var totv = t.q('.tot').value.replace(/^\s+|\s+$/g, ''), totu = t.q('.totu').value;
-  var toks, acts = null, list = [], out = [], keep, tk, m, ms, i, j = 0, cut = 0, tv, prev, gap = Infinity, note = [], dropped, MS = MIN_SEC * 1000;
-  if (raw === '') { return 'Enter the times, for example 0:20, 0:43, 2:00.'; }
+  var toks, acts = null, list = [], out = [], keep, tk, m, ms, i, j = 0, cut = 0, tv, prev, gap = Infinity, note = [], dropped, run = 0, startAct = '', MS = MIN_SEC * 1000;
+  if (raw === '') { return gaps ? 'Enter the gaps, for example 0, 5, 7, 8.' : 'Enter the times, for example 0:20, 0:43, 2:00.'; }
   if (ar.indexOf(';') >= 0) { acts = ar.split(';').map(function (s) { return s.replace(/^\s+|\s+$/g, ''); }); }
   toks = raw.split(',');
   for (i = 0; i < toks.length; i++) {
@@ -454,15 +464,18 @@ function parseSet(t) {
       if (parseInt(m[1], 10) > 59) { return 'In ' + tk + ' the minutes must be 0 to 59.'; }
       ms = (parseInt(m[0], 10) * 3600 + parseInt(m[1], 10) * 60) * 1000;
     } else if (/^\d+(\.\d+)?$/.test(tk)) {
-      if (unit === '') { return 'Pick a unit for the plain numbers, or write every time as h:mm.'; }
-      ms = parseFloat(tk) * UNIT[unit] * 1000;
-    } else { return '"' + tk + '" is not a time. Use h:mm (for example 1:30) or a plain number.'; }
+      if (unit === '' && parseFloat(tk) !== 0) { return 'Pick a unit for the plain numbers, or write every ' + (gaps ? 'gap' : 'time') + ' as h:mm.'; }
+      ms = parseFloat(tk) * (unit === '' ? 0 : UNIT[unit]) * 1000;
+    } else { return '"' + tk + '" is not a ' + (gaps ? 'gap' : 'time') + '. Use h:mm (for example 1:30) or a plain number.'; }
+    if (gaps) { run += Math.round(ms); ms = run; }
     list.push({ ms: Math.round(ms), act: acts ? (acts[j] || '') : ar });
     j++;
   }
-  if (!list.length) { return 'Enter the times, for example 0:20, 0:43, 2:00.'; }
-  list.sort(function (a, b) { return a.ms - b.ms; });
-  for (i = 0; i < list.length; i++) { if (out.length && out[out.length - 1].ms === list[i].ms) { continue; } out.push(list[i]); }
+  if (!list.length) { return gaps ? 'Enter the gaps, for example 0, 5, 7, 8.' : 'Enter the times, for example 0:20, 0:43, 2:00.'; }
+  if (!gaps) { list.sort(function (a, b) { return a.ms - b.ms; }); }
+  for (i = 0; i < list.length; i++) { if (!gaps && out.length && out[out.length - 1].ms === list[i].ms) { continue; } out.push(list[i]); }
+  if (out[0].ms === 0) { startAct = out.shift().act; }
+  if (!out.length) { return 'Add at least one ' + (gaps ? 'gap' : 'time') + ' after the first step. A first 0 is the starting step and does not ring.'; }
   if (totv !== '' && totu === '') { return 'Pick a unit for the total time, or clear the Total Time box.'; }
   if (totu !== '' && totu !== 'No limit') {
     tv = parseFloat(totv);
@@ -472,16 +485,16 @@ function parseSet(t) {
     keep = out.filter(function (e) { return e.ms <= cut; });
     dropped = out.length - keep.length;
     if (!keep.length || keep[keep.length - 1].ms !== cut) { keep.push({ ms: cut, act: '' }); note.push('An alarm also rings at the Total Time.'); }
-    if (dropped > 0) { note.unshift(dropped + (dropped === 1 ? ' time' : ' times') + ' after the Total Time ' + (dropped === 1 ? 'was' : 'were') + ' ignored.'); }
+    if (dropped > 0) { note.unshift(dropped + ' ' + (gaps ? (dropped === 1 ? 'alarm' : 'alarms') : (dropped === 1 ? 'time' : 'times')) + ' after the Total Time ' + (dropped === 1 ? 'was' : 'were') + ' ignored.'); }
     out = keep;
   }
   for (i = 0; i < out.length; i++) {
     prev = i ? out[i - 1].ms : 0;
-    if (out[i].ms - prev < MS) { return 'Alarms must be at least ' + MIN_SEC + ' seconds apart, and the first at least ' + MIN_SEC + ' seconds after Start.'; }
+    if (out[i].ms - prev < MS) { return 'Alarms must be at least ' + MIN_SEC + ' seconds apart' + (i === 0 ? ', and the first at least ' + MIN_SEC + ' seconds after Start (a first 0 is the starting step).' : '.'); }
     if (out[i].ms - prev < gap) { gap = out[i].ms - prev; }
   }
   if (out.length > MAX_ALARMS) { return 'That is more than ' + MAX_ALARMS + ' alarms.'; }
-  return { list: out, gap: gap, note: note.join(' ') };
+  return { list: out, gap: gap, note: note.join(' '), startAct: startAct };
 }
 function start(t) {
   var iv, ims, totu = t.q('.totu').value, cnt = 0, tv, sch = null;
@@ -494,7 +507,7 @@ function start(t) {
     loadWeb(t);
   }
   if (t.q('.rep').value === '') { msg(t, 'Choose a Ring Repeat setting.'); return false; }
-  if (t.q('.mode').value === 'At set times') {
+  if (t.q('.mode').value === 'At set times' || t.q('.mode').value === 'Gaps between actions') {
     sch = parseSet(t);
     if (typeof sch === 'string') { msg(t, sch); return false; }
     ims = sch.gap; cnt = sch.list.length;
@@ -524,7 +537,7 @@ function start(t) {
   stopRing(t);
   t.intervalMs = ims;
   t.count = cnt;
-  t.sched = sch ? sch.list : null;
+  t.sched = sch ? sch.list : null; t.cur = sch ? sch.startAct : '';
   t.endMs = sch ? sch.list[sch.list.length - 1].ms : (cnt > 0 ? cnt * ims : 0);
   t.start = Date.now();
   t.n = 0; t.rung = 0; t.missed = 0;
@@ -547,7 +560,7 @@ function resetTimer(t, withSound) {
   msg(t, '');
   t.q('.lab').value = '';
   t.q('.act').value = '';
-  t.q('.tms').value = ''; t.sched = null; t.endMs = 0;
+  t.q('.tms').value = ''; t.sched = null; t.endMs = 0; t.cur = '';
   t.q('.ev').value = '';
   t.q('.tot').value = '';
   t.q('.evu').value = '';
@@ -574,6 +587,8 @@ function fmt(ms) {
 }
 var NAMES = { ready: 'Ready', running: 'Running', finished: 'Finished', stopped: 'Stopped' };
 function endMsOf(t) { return t.sched ? t.endMs : t.count * t.intervalMs; }
+function nextAct(t) { var s = t.sched ? t.sched[t.n] : null; return (s && s.act) ? '\nNext: ' + s.act : ''; }
+function nowAct(t) { return t.cur ? '\nNow: ' + t.cur : ''; }
 function endText(t) {
   var d = new Date(t.start + endMsOf(t)), s = d.toLocaleTimeString();
   if (d.toDateString() !== new Date().toDateString()) { s = d.toLocaleDateString(undefined, { weekday: 'short' }) + ' ' + s; }
@@ -605,7 +620,7 @@ function draw(t, now) {
     t.q('.pc').textContent = '';
     t.q('.lf').textContent = t.phase === 'running' ? 'No limit' : '';
   }
-  t.q('.nx').textContent = (t.phase === 'running' && t.nextDue) ? fmt(t.nextDue - now) + ' (' + new Date(t.nextDue).toLocaleTimeString() + ')' : '';
+  t.q('.nx').textContent = (t.phase === 'running' && t.nextDue) ? fmt(t.nextDue - now) + ' (' + new Date(t.nextDue).toLocaleTimeString() + ')' + nowAct(t) + nextAct(t) : '';
 }
 var pip = null, pipRows = [], popPending = false, pipFitN = -1, pipNeedFit = false;
 function openPop(auto) {
@@ -676,9 +691,9 @@ function updatePop(now) {
     o.r.style.display = on ? 'flex' : 'none';
     if (!on) { return; }
     any = true;
-    o.n.textContent = label(t) + (t.ack && t.action ? ' - ' + t.action : '');
+    o.n.textContent = label(t) + (t.ack && t.action ? ' - ' + t.action : (t.cur ? ' - ' + t.cur : ''));
     o.i.textContent = t.ack ? (t.alarmText + (t.phase === 'finished' ? ' - finished' : '')) :
-      ('Next alarm in ' + fmt(t.nextDue - now) + (t.count ? ('   |   left ' + fmt(t.start + endMsOf(t) - now)) : ''));
+      ('Next alarm in ' + fmt(t.nextDue - now) + nextAct(t).replace('\n', ' - ') + (t.count ? ('   |   left ' + fmt(t.start + endMsOf(t) - now)) : ''));
     o.r.className = t.ack ? 'r a' : 'r';
     o.b.style.display = t.ack ? '' : 'none';
   });
@@ -749,11 +764,12 @@ function restore() {
   });
 }
 function applyMode(t) {
-  var m = t.q('.mode').value, endOnly = (m === 'At the end only'), sets = (m === 'At set times');
+  var m = t.q('.mode').value, endOnly = (m === 'At the end only'), gaps = (m === 'Gaps between actions'), sets = (m === 'At set times' || gaps);
   t.q('.ev').hidden = sets; t.q('.tms').hidden = !sets;
   t.q('.ev').disabled = endOnly;
   t.q('.evu').disabled = endOnly;
-  t.q('.act').placeholder = sets ? 'Actions, e.g. add garlic; flip; rest' : 'Action, e.g. Stir';
+  t.q('.tms').placeholder = gaps ? 'Gaps, e.g. 0, 5, 7, 8' : 'Times, e.g. 0:20, 0:43, 2:00';
+  t.q('.act').placeholder = sets ? (gaps ? 'Actions, e.g. saute onion; add eggplant; add pepper' : 'Actions, e.g. add garlic; flip; rest') : 'Action, e.g. Stir';
 }
 function showFile(t) {
   var s = t.q('.snd').value, g, w = t.sndWanted || ''; if (s !== '') { if (TONES.indexOf(s) >= 0 || isTone(s)) { t.q('.grp').value = 'Tones'; t.q('.tone').value = s; } else { t.q('.grp').value = s; } } else if (w !== '' && (isTone(w) || TONES.indexOf(w) >= 0)) { t.q('.grp').value = 'Tones'; } g = t.q('.grp').value; t.q('.tonebox').hidden = (g !== 'Tones');
@@ -1020,7 +1036,7 @@ function addRow(i) {
     '<td><textarea class="lab" rows="2" placeholder="Label"></textarea></td>' +
     '<td><input type="number" class="num ev" min="0" step="any"> <select class="evu">' + opts(['seconds', 'minutes', 'hours'], '', true) + '</select><br><textarea class="tms" rows="2" placeholder="Times, e.g. 0:20, 0:43, 2:00" hidden></textarea><textarea class="act" rows="2" placeholder="Action, e.g. Stir"></textarea></td>' +
     '<td><input type="number" class="num tot" min="0" step="any"> <select class="totu">' + opts(['seconds', 'minutes', 'hours', 'days', 'No limit'], '', true) + '</select></td>' +
-    '<td><select class="mode">' + opts(['Every interval', 'At the end only', 'At set times'], 'At the end only', true) + '</select></td>' +
+    '<td><select class="mode">' + opts(['Every interval', 'At the end only', 'At set times', 'Gaps between actions'], 'At the end only', true) + '</select></td>' +
     '<td><select class="rep">' + opts(['1', '2', '3', '4', '5', '6', '7', '8', '9', '10', 'Until silenced'], 'Until silenced', true) + '</select></td>' +
     '<td><select class="grp">' + opts(['Tones', 'Spoken label', 'Online sound', 'My audio file'], '', true) + '</select>' +' <div class="tonebox" style="margin-top:4px" hidden><select class="tone">' + opts(TONES, '', true) + '</select></div><select class="snd" hidden>' + opts(SOUNDS, '', true) + '</select>' +
     '<div class="filebox" hidden><div class="albbox"><select class="alb"></select> <select class="trk"></select></div><button type="button" class="pick">Other file...</button> <button type="button" class="rmf">Clear</button> <span class="fname file">No file chosen</span><br>' +
@@ -1093,7 +1109,7 @@ restore();
 var rsMenu = document.createElement('div'), rsTimer = null; rsMenu.id = 'rsMenu'; rsMenu.hidden = true; rsMenu.innerHTML = '<button type="button" id="rsKeep">Reset, keep sound</button><button type="button" id="rsAll">Reset + sound</button>'; document.body.appendChild(rsMenu); function closeRsMenu() { rsMenu.hidden = true; rsTimer = null; } function openRsMenu(t, btn) { var b = btn.getBoundingClientRect(), x; rsTimer = t; rsMenu.hidden = false; x = b.left + window.pageXOffset; x = Math.min(x, document.documentElement.clientWidth + window.pageXOffset - rsMenu.offsetWidth - 8); rsMenu.style.left = Math.max(4, x) + 'px'; rsMenu.style.top = (b.bottom + window.pageYOffset + 2) + 'px'; } document.getElementById('rsKeep').onclick = function () { var t = rsTimer; closeRsMenu(); if (t === 'all') { document.getElementById('resetAll').click(); } else if (t) { resetTimer(t); tick(); } }; document.getElementById('rsAll').onclick = function () { var t = rsTimer; closeRsMenu(); if (!t) { return; } if (t === 'all') { if (window.confirm('Reset all ten timers and clear their sounds, including any chosen audio files?')) { timers.forEach(function (x) { resetTimer(x, true); }); tick(); } return; } if (t.buffer && !window.confirm('This also removes the audio file chosen for timer ' + (t.i + 1) + '. Continue?')) { return; } resetTimer(t, true); tick(); }; document.addEventListener('click', function (e) { if (!rsMenu.hidden && !rsMenu.contains(e.target)) { closeRsMenu(); } }); document.addEventListener('keydown', function (e) { if (e.key === 'Escape') { closeRsMenu(); } }); window.addEventListener('resize', closeRsMenu); window.addEventListener('scroll', closeRsMenu, true);
 document.getElementById('startAll').onclick = function () {
   timers.forEach(function (t) {
-    if (t.q('.ev').value !== '' || (t.q('.mode').value === 'At set times' && t.q('.tms').value !== '') || (t.q('.mode').value === 'At the end only' && t.q('.tot').value !== '')) { start(t); }
+    if (t.q('.ev').value !== '' || ((t.q('.mode').value === 'At set times' || t.q('.mode').value === 'Gaps between actions') && t.q('.tms').value !== '') || (t.q('.mode').value === 'At the end only' && t.q('.tot').value !== '')) { start(t); }
   });
   save();
 };
