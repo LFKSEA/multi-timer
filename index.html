@@ -555,7 +555,7 @@ function stepRow(i) {
   var r = stepW.rows[i], tr = document.createElement('tr'), c0 = document.createElement('td'), c1 = document.createElement('td'), c2 = document.createElement('td'), c3 = document.createElement('td'), c4 = document.createElement('td');
   var a = document.createElement('input'), v = document.createElement('input'), at = document.createElement('span'), bu = document.createElement('button'), bd = document.createElement('button'), bx = document.createElement('button');
   c0.className = 'n'; c0.textContent = String(i + 1); c3.className = 'r'; c4.className = 'b';
-  a.type = 'text'; a.className = 'sa'; a.placeholder = i === 0 ? 'e.g. saute onions' : 'e.g. add eggplant'; a.value = r.a;
+  a.type = 'text'; a.className = 'sa'; a.placeholder = i === 0 ? 'e.g. saute onions' : 'e.g. add eggplant' : 'e.g. add peppers' : 'e.g. add zucchini'; a.value = r.a;
   v.type = 'text'; v.className = 'sv'; v.placeholder = i === 0 ? '0' : 'e.g. 5'; v.value = r.v;
   at.className = 'sr';
   bu.type = 'button'; bu.textContent = '\u25B2'; bu.title = 'Move up'; bd.type = 'button'; bd.textContent = '\u25BC'; bd.title = 'Move down'; bx.type = 'button'; bx.textContent = '\u2715'; bx.title = 'Delete this step';
