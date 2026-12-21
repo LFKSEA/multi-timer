@@ -81,7 +81,7 @@ td.nx { white-space:pre-line; }
 </style>
 </head>
 <body>
-<h1>Cooking Multi-Timer <small style="font-size:12px;color:#888;font-weight:400">version R91</small></h1>
+<h1>Cooking Multi-Timer <small style="font-size:12px;color:#888;font-weight:400">version R92</small></h1>
 
 
 
@@ -121,7 +121,7 @@ td.nx { white-space:pre-line; }
 <li><b>Timer Label</b>: an optional name, such as Eggs. It appears on the alerts.</li>
 <li><b>Action</b> (the box under Interval Time): what to do when the alarm sounds, such as Stir or Baste. It appears on the big alert, the floating window and the notification, and can be spoken aloud. With Ring Timing set to Step table, each step has its own action in the Edit steps table.</li>
 <li><b>Interval Time</b>: how often to ring, in seconds, minutes or hours (at least 10 seconds). It is greyed out when Ring Timing is set to At the end only. With Step table it is replaced by an Edit steps button (see Step table below).</li>
-<li><b>Total Time</b>: how long the timer runs, in seconds, minutes, hours or days. Choose No limit to keep going until you stop it.</li>
+<li><b>Total Time</b>: how long the timer runs, in seconds, minutes, hours or days. Choose No limit to keep going until you stop it. With Ring Timing set to Step table it is filled in from the last step (see Step table below).</li>
 <li><b>Ring Timing</b>: Every interval sounds an alarm each time the Interval Time passes. At the end only sounds one alarm when the total time is up. Step table sounds an alarm at each step of a list you build with the Edit steps button, for example 5 and 20 minutes after you press Start (see Step table below).</li>
 <li><b>Ring Repeat</b>: how many times each alarm plays (1 to 10), or Until silenced, which repeats the sound until you dismiss it.</li>
 <li><b>Ring Sound</b>: choose Tones, Spoken label, Online sound or My audio file. Tones opens a second list with the simple alarm tones and melodies (Beep, Chime, Bell and so on), plus any sound files kept in the shared tones folder. Choosing a sound plays a short preview. See Choosing a sound and Picking a song from your music below.</li>
@@ -133,7 +133,7 @@ td.nx { white-space:pre-line; }
 <li>At the top of the table choose the <b>time unit</b> (seconds, minutes or hours) and how the times are counted. <b>The wait after the previous step</b> (the default) means each number is the wait since the step before, so 0, 5, 15 rings at 5 and 20 minutes. <b>Counted from the start</b> means each number is measured from when you press Start, so 0, 5, 15 rings at 5 and 15 minutes. The <b>Rings at</b> column shows the real time of each alarm so you can check it.</li>
 <li>A time with a colon is always hours and minutes: 1:30 is 1 hour 30 minutes. A plain number uses the unit you chose.</li>
 <li>A first time of 0 is the <b>starting step</b>. It does not ring. It shows as Now so you know what to do first. The Next alarm in column and the floating window show Now and Next while the timer runs.</li>
-<li>Total Time is optional. Leave it blank and the timer finishes at the last step. If you set it, steps after it are ignored and an alarm rings when the Total Time is reached.</li>
+<li>The <b>last step</b> is the cooking finished time. The Total Time box fills in by itself with that time and is locked while Step table is chosen. The timer, Time left and Finishes at all end at the last step, and its alarm is the finish alarm.</li>
 <li>Steps must be at least 10 seconds apart. Changes to the table apply the next time you press Start. If something is wrong, a message under Status says what to fix.</li>
 </ul>
 <h3>Starting, stopping and resetting</h3>
@@ -495,7 +495,7 @@ function stepTimes(w) {
 }
 function parseSteps(t) {
   var w = t.steps, rows, out = [], i, ms, run = 0, gaps, startAct = '', keep, dropped, cut, tv, prev, gap = Infinity, note = [], r, tk;
-  var totv = t.q('.tot').value.replace(/^\s+|\s+$/g, ''), totu = t.q('.totu').value, MS = MIN_SEC * 1000;
+  var MS = MIN_SEC * 1000;
   if (!w) { return 'Press Add steps and fill in the steps first.'; }
   rows = stepClean(w);
   if (!rows.length) { return 'Press Edit steps and fill in the steps first.'; }
@@ -510,18 +510,6 @@ function parseSteps(t) {
   if (!gaps) { out.sort(function (a, b) { return (a.ms - b.ms) || (a.k - b.k); }); }
   if (out[0].ms === 0) { startAct = out.shift().act; }
   if (!out.length) { return 'Add at least one step after the starting step. A first 0 is the starting step and does not ring.'; }
-  if (totv !== '' && totu === '') { return 'Pick a unit for the total time, or clear the Total Time box.'; }
-  if (totu !== '' && totu !== 'No limit') {
-    tv = parseFloat(totv);
-    if (!(tv > 0)) { return 'Enter a total time, or choose No limit.'; }
-    cut = Math.round(tv * UNIT[totu] * 1000);
-    if (cut < MS) { return 'The total time must be at least ' + MIN_SEC + ' seconds.'; }
-    keep = out.filter(function (e) { return e.ms <= cut; });
-    dropped = out.length - keep.length;
-    if (!keep.length || keep[keep.length - 1].ms !== cut) { keep.push({ ms: cut, act: '' }); note.push('An alarm also rings at the Total Time.'); }
-    if (dropped > 0) { note.unshift(dropped + (dropped === 1 ? ' step' : ' steps') + ' after the Total Time ' + (dropped === 1 ? 'was' : 'were') + ' ignored.'); }
-    out = keep;
-  }
   for (i = 0; i < out.length; i++) {
     prev = i ? out[i - 1].ms : 0;
     if (out[i].ms - prev < MS) { return 'Alarms must be at least ' + MIN_SEC + ' seconds apart' + (i === 0 ? ', and the first at least ' + MIN_SEC + ' seconds after Start (a first 0 is the starting step).' : '.'); }
@@ -537,8 +525,16 @@ function updateStepSummary(t) {
   for (i = 0; i < n && i < 4; i++) { names.push(w.rows[i].a || '(no name)'); }
   t.q('.stsum').textContent = names.join(', ') + (n > 4 ? ', ...' : '') + ' - ' + (w.basis === 'gap' ? 'wait after previous, ' : 'from start, ') + w.unit;
 }
+function syncStepTotal(t) {
+  var w = t.steps, abs, last = 0, i, u, v;
+  if (w) { abs = stepTimes(w); for (i = 0; i < abs.length; i++) { if (abs[i] !== null && abs[i] > last) { last = abs[i]; } } }
+  if (!last) { t.q('.tot').value = ''; t.q('.totu').value = ''; return; }
+  u = (last % 3600000 === 0) ? 'hours' : ((last % 60000 === 0) ? 'minutes' : 'seconds');
+  v = last / (UNIT[u] * 1000);
+  t.q('.tot').value = String(Math.round(v * 1000) / 1000); t.q('.totu').value = u;
+}
 function stepRefresh() {
-  var abs = stepTimes(stepW), i, rf, r, bad = 0, n = 0, alarms = 0, last = 0;
+  var abs = stepTimes(stepW), i, rf, r, bad = 0, n = 0, alarms = 0, last = 0, lastIdx = -1;
   for (i = 0; i < stepW.rows.length; i++) {
     r = stepW.rows[i]; rf = stepRefs[i];
     if (!rf) { continue; }
@@ -546,9 +542,10 @@ function stepRefresh() {
     n++;
     if (abs[i] === null) { rf.at.textContent = String(r.v).replace(/\s+/g, '') === '' ? 'needs a time' : '?'; rf.at.className = 'sr bad'; bad++; continue; }
     rf.at.className = 'sr';
-    if (abs[i] === 0) { rf.at.textContent = 'Start (no alarm)'; } else { rf.at.textContent = fmt(abs[i]); alarms++; if (abs[i] > last) { last = abs[i]; } }
+    if (abs[i] === 0) { rf.at.textContent = 'Start (no alarm)'; } else { rf.at.textContent = fmt(abs[i]); alarms++; if (abs[i] > last) { last = abs[i]; lastIdx = i; } }
   }
-  sbNote.textContent = bad ? 'Fix the rows marked in red.' : (n ? (n + (n === 1 ? ' step' : ' steps') + ', ' + alarms + (alarms === 1 ? ' alarm' : ' alarms') + (alarms ? ', the last at ' + fmt(last) : '') + '.') : 'Type each step and its time. Use 0 for the starting step.');
+  if (lastIdx >= 0 && stepRefs[lastIdx]) { stepRefs[lastIdx].at.textContent += ' - cooking finished'; }
+  sbNote.textContent = bad ? 'Fix the rows marked in red.' : (n ? (n + (n === 1 ? ' step' : ' steps') + ', ' + alarms + (alarms === 1 ? ' alarm' : ' alarms') + (alarms ? ', cooking finished at ' + fmt(last) : '') + '.') : 'Type each step and its time. Use 0 for the starting step.');
 }
 function stepRow(i) {
   var r = stepW.rows[i], tr = document.createElement('tr'), c0 = document.createElement('td'), c1 = document.createElement('td'), c2 = document.createElement('td'), c3 = document.createElement('td'), c4 = document.createElement('td');
@@ -602,7 +599,7 @@ function closeSteps() {
     if (ok) { idx.sort(function (x, y) { return (ts[x] - ts[y]) || (x - y); }); w.rows = idx.map(function (k) { return w.rows[k]; }); }
   }
   stepT.steps = w.rows.length ? w : null;
-  updateStepSummary(stepT); save();
+  updateStepSummary(stepT); syncStepTotal(stepT); save();
   sbBox.hidden = true; stepT = null; stepW = null;
 }
 sbUnit.onchange = function () { if (stepW) { stepW.unit = sbUnit.value; stepRefresh(); } };
@@ -887,6 +884,8 @@ function applyMode(t) {
   t.q('.stb').hidden = !stp; t.q('.stsum').hidden = !stp;
   t.q('.ev').disabled = endOnly;
   t.q('.evu').disabled = endOnly;
+  t.q('.tot').disabled = stp; t.q('.totu').disabled = stp;
+  if (stp) { t.totAuto = true; syncStepTotal(t); } else if (t.totAuto) { t.totAuto = false; t.q('.tot').value = ''; t.q('.totu').value = ''; }
 }
 function showFile(t) {
   var s = t.q('.snd').value, g, w = t.sndWanted || ''; if (s !== '') { if (TONES.indexOf(s) >= 0 || isTone(s)) { t.q('.grp').value = 'Tones'; t.q('.tone').value = s; } else { t.q('.grp').value = s; } } else if (w !== '' && (isTone(w) || TONES.indexOf(w) >= 0)) { t.q('.grp').value = 'Tones'; } g = t.q('.grp').value; t.q('.tonebox').hidden = (g !== 'Tones');
