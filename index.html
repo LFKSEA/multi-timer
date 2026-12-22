@@ -71,7 +71,7 @@ input.ev[hidden], select.evu[hidden], textarea.act[hidden], .stb[hidden], .stsum
 #cfBox { position:fixed; inset:0; background:rgba(0,0,0,0.45); display:flex; align-items:center; justify-content:center; z-index:70; } #cfBox[hidden] { display:none; }
 .cf { background:#fff; border:3px solid #c97a5f; border-radius:12px; padding:16px 20px; width:520px; max-width:92vw; box-shadow:0 8px 40px rgba(0,0,0,0.4); } .cf h2 { margin:0 0 8px; color:#9b3d1f; font-size:21px; } .cf p { margin:0 0 16px; font-size:16px; line-height:1.4; }
 .cfb { display:flex; flex-wrap:wrap; gap:10px; justify-content:flex-end; } .cfb button { font-size:15px; padding:6px 14px; } .cfb button:focus { outline:3px solid #2f6fb3; outline-offset:2px; } .cfb button.y { background:#FFE08A; border-color:#c9a227; font-weight:600; } .cfb button.n { background:#F7B09A; border-color:#c97a5f; font-weight:600; }
-.sr { font-weight:600; } .sr.bad { color:#c0392b; } .sbn { margin:8px 0; font-size:13px; color:#333; } .sbb { display:flex; gap:10px; justify-content:space-between; } .sb button { font-size:15px; padding:6px 14px; }
+.sr { font-weight:600; } .sr.bad { color:#c0392b; } .sbn { margin:8px 0; font-size:13px; color:#333; } .sbb { display:flex; gap:10px; justify-content:space-between; } #sbPause[hidden] { display:none; } .sb button { font-size:15px; padding:6px 14px; }
 td.nx { white-space:pre-line; }
 #infoBox { position:fixed; inset:0; background:rgba(0,0,0,0.45); display:flex; align-items:center; justify-content:center; z-index:40; }
 #infoBox[hidden] { display:none; }
@@ -87,7 +87,7 @@ td.nx { white-space:pre-line; }
 </style>
 </head>
 <body>
-<h1>Cooking Multi-Timer <small style="font-size:12px;color:#888;font-weight:400">version R103</small></h1>
+<h1>Cooking Multi-Timer <small style="font-size:12px;color:#888;font-weight:400">version R104</small></h1>
 
 
 
@@ -140,7 +140,7 @@ td.nx { white-space:pre-line; }
 <li>A time with a colon is always hours and minutes: 1:30 is 1 hour 30 minutes. A plain number uses the unit you chose.</li>
 <li>A first time of 0 is the <b>starting step</b>. It does not ring. It shows as Now so you know what to do first. The Next alarm in column and the floating window show Now and Next while the timer runs.</li>
 <li>The <b>last step</b> is the cooking finished time. The Total Time box fills in by itself with that time and is greyed out and locked while Step table is chosen. The timer, Time left and Finishes at all end at the last step, and its alarm is the finish alarm.</li>
-<li>While a step timer is running or paused, press <b>Edit steps</b> to see a <b>Clock time</b> column: the real time each step will ring, such as 7:42:10 PM. Both the Rings at and Clock time columns include any time you have paused: after a pause every step that has not rung yet moves later by the time paused, and they keep moving later while the timer is paused. Hover over a Rings at time to see the plan and the time paused. Steps that have already rung show done. Changes you make in the table apply the next time you press Start, and the column is blank for edited rows until then.</li>
+<li>While a step timer is running or paused, press <b>Edit steps</b> to see a <b>Clock time</b> column: the real time each step will ring, such as 7:42:10 PM. Both the Rings at and Clock time columns include any time you have paused: after a pause every step that has not rung yet moves later by the time paused, and they keep moving later while the timer is paused. Hover over a Rings at time to see the plan and the time paused. Steps that have already rung show done. The window also has a <b>Pause</b> button (it reads <b>Resume</b> while the timer is paused) so you can pause the timer without closing the window. Changes you make in the table apply the next time you press Start, and the column is blank for edited rows until then.</li>
 <li>Steps must be at least 10 seconds apart. Changes to the table apply the next time you press Start. If something is wrong, a message under Status says what to fix.</li>
 </ul>
 <h3>Starting, stopping and resetting</h3>
@@ -198,7 +198,7 @@ td.nx { white-space:pre-line; }
 <div class="sbo"><label>Time unit <select id="sbUnit"><option value="seconds">seconds</option><option value="minutes">minutes</option><option value="hours">hours</option></select></label> <label>Times are <select id="sbBasis"><option value="gap">the wait after the previous step</option><option value="start">counted from the start</option></select></label></div>
 <div class="sbt"><table id="sbTab"><thead><tr><th>#</th><th>Step (action)</th><th id="sbHd">Wait</th><th>Rings at</th><th>Clock time</th><th></th></tr></thead><tbody id="sbBody"></tbody></table></div>
 <div class="sbn" id="sbNote"></div><div class="sbn" id="sbLive" hidden></div>
-<div class="sbb"><span><button type="button" id="sbAdd">Add step</button> <button type="button" id="sbClear">Clear all</button></span><button type="button" class="go" id="sbDone">Done</button></div></div></div>
+<div class="sbb"><span><button type="button" id="sbAdd">Add step</button> <button type="button" id="sbClear">Clear all</button></span><span><button type="button" class="pz" id="sbPause" hidden>Pause</button> <button type="button" class="go" id="sbDone">Done</button></span></div></div></div>
 <div id="ivTip" hidden></div>
 <div id="alertBox" hidden><div class="ab"><h2>Time is up</h2><div id="abList"></div><div class="abtn"><button type="button" class="go" id="abAll">Dismiss all</button></div></div></div>
 <table>
@@ -464,7 +464,7 @@ function msg(t, text) { t.q('.msg').textContent = text || ''; }
 /* Step table: a list of steps, each with an action and a time (the wait after the previous step, or counted from Start). */
 var stepT = null, stepW = null, stepRefs = [];
 var sbBox = document.getElementById('stepBox'), sbBody = document.getElementById('sbBody'), sbUnit = document.getElementById('sbUnit'), sbBasis = document.getElementById('sbBasis');
-var sbLive = document.getElementById('sbLive'), sbNote = document.getElementById('sbNote'), sbTitle = document.getElementById('sbTitle'), sbHd = document.getElementById('sbHd');
+var sbPause = document.getElementById('sbPause'), sbLive = document.getElementById('sbLive'), sbNote = document.getElementById('sbNote'), sbTitle = document.getElementById('sbTitle'), sbHd = document.getElementById('sbHd');
 function stepBlank() { return { a: '', v: '' }; }
 function stepDefault() { return { unit: 'minutes', basis: 'gap', rows: [stepBlank(), stepBlank(), stepBlank()] }; }
 function stepCopy(w) { return { unit: w.unit, basis: w.basis, rows: w.rows.map(function (r) { return { a: r.a, v: r.v }; }) }; }
@@ -586,6 +586,9 @@ function stepClockRefresh() {
     if (t.start + a <= ref) { rf.ck.textContent = 'done'; rf.ck.className = 'sc done'; }
     else { rf.ck.textContent = clockText(orig + a + off); rf.ck.className = 'sc'; }
   }
+  sbPause.hidden = !(t.phase === 'running' || t.phase === 'paused');
+  sbPause.textContent = (t.phase === 'paused') ? 'Resume' : 'Pause';
+  sbPause.title = (t.phase === 'paused') ? 'Resume this timer (the remaining alarms move later by the time paused)' : 'Pause this timer';
   sbLive.hidden = !live;
   if (live) { sbLive.textContent = same ? ('This timer is ' + (t.phase === 'paused' ? 'paused' : 'running') + '. Rings at and Clock time include any time paused. Edits apply the next time you press Start.') : 'Edits apply the next time you press Start.'; }
 }
@@ -665,6 +668,7 @@ sbBasis.onchange = function () { if (stepW) { stepW.basis = sbBasis.value; stepR
 document.getElementById('sbAdd').onclick = function () { if (stepW) { stepAdd(true); } };
 document.getElementById('sbClear').onclick = function () { if (stepW) { stepW.rows = [stepBlank(), stepBlank(), stepBlank()]; stepRender(); } };
 document.getElementById('sbDone').onclick = closeSteps;
+sbPause.onclick = function () { if (stepT && (stepT.phase === 'running' || stepT.phase === 'paused')) { pauseResume(stepT); tick(); stepClockRefresh(); } };
 sbBox.onclick = function (e) { if (e.target === sbBox) { closeSteps(); } };
 document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !sbBox.hidden) { closeSteps(); } });
 function start(t) {
