@@ -84,7 +84,7 @@ td.nx { white-space:pre-line; }
 </style>
 </head>
 <body>
-<h1>Cooking Multi-Timer <small style="font-size:12px;color:#888;font-weight:400">version R100</small></h1>
+<h1>Cooking Multi-Timer <small style="font-size:12px;color:#888;font-weight:400">version R101</small></h1>
 
 
 
@@ -137,7 +137,7 @@ td.nx { white-space:pre-line; }
 <li>A time with a colon is always hours and minutes: 1:30 is 1 hour 30 minutes. A plain number uses the unit you chose.</li>
 <li>A first time of 0 is the <b>starting step</b>. It does not ring. It shows as Now so you know what to do first. The Next alarm in column and the floating window show Now and Next while the timer runs.</li>
 <li>The <b>last step</b> is the cooking finished time. The Total Time box fills in by itself with that time and is greyed out and locked while Step table is chosen. The timer, Time left and Finishes at all end at the last step, and its alarm is the finish alarm.</li>
-<li>While a step timer is running or paused, press <b>Edit steps</b> to see a <b>Clock time</b> column: the real time each step will ring, such as 7:42:10 PM. It includes any time you have paused, and it keeps moving later while the timer is paused. Steps that have already rung show done. Changes you make in the table apply the next time you press Start, and the column is blank for edited rows until then.</li>
+<li>While a step timer is running or paused, press <b>Edit steps</b> to see a <b>Clock time</b> column: the real time each step will ring, such as 7:42:10 PM. Both the Rings at and Clock time columns include any time you have paused: after a pause every step that has not rung yet moves later by the time paused, and they keep moving later while the timer is paused. Hover over a Rings at time to see the plan and the time paused. Steps that have already rung show done. Changes you make in the table apply the next time you press Start, and the column is blank for edited rows until then.</li>
 <li>Steps must be at least 10 seconds apart. Changes to the table apply the next time you press Start. If something is wrong, a message under Status says what to fix.</li>
 </ul>
 <h3>Starting, stopping and resetting</h3>
@@ -547,26 +547,43 @@ function clockText(ms) {
   if (d.toDateString() !== new Date().toDateString()) { s = d.toLocaleDateString(undefined, { weekday: 'short' }) + ' ' + s; }
   return s;
 }
-/* Clock time column: the real time each step of a running or paused timer will ring (it includes any time paused). */
+/* Pauses: t.pauses holds each completed pause as { at: active time elapsed when it began, len: how long it lasted }. A pause moves every step that rings AFTER it began; steps that had already rung stay where they were. */
+function pauseShift(t, a, now) {
+  var s = 0, i, p = t.pauses || [];
+  for (i = 0; i < p.length; i++) { if (p[i].at < a) { s += p[i].len; } }
+  if (t.phase === 'paused' && t.pausedAt && (t.pausedAt - t.start) < a) { s += now - t.pausedAt; }
+  return s;
+}
+/* Rings at and Clock time columns for a running or paused timer: both include the time spent paused. */
 function stepClockRefresh() {
-  var t = stepT, live, same, abs, now, ref, shift, i, rf, a;
+  var t = stepT, live, same, abs, now, ref, i, rf, a, off, done = 0, orig, lastIdx = -1, last = 0, p, k;
   if (!t || !stepW) { return; }
   live = (t.phase === 'running' || t.phase === 'paused') && !!t.sched && !!t.runKey;
   same = live && stepKey(stepW) === t.runKey;
   now = Date.now(); ref = (t.phase === 'paused' && t.pausedAt) ? t.pausedAt : now;
-  shift = ref < now ? now - ref : 0;
   abs = stepTimes(stepW);
+  p = t.pauses || []; for (k = 0; k < p.length; k++) { done += p[k].len; }
+  orig = t.start - done;
+  for (i = 0; i < stepW.rows.length; i++) { if (abs[i] !== null && !stepBlankRow(stepW.rows[i]) && abs[i] > last) { last = abs[i]; lastIdx = i; } }
   for (i = 0; i < stepW.rows.length; i++) {
     rf = stepRefs[i];
     if (!rf) { continue; }
     a = abs[i];
-    if (!same || a === null || stepBlankRow(stepW.rows[i])) { rf.ck.textContent = ''; rf.ck.className = 'sc'; continue; }
-    if (a === 0) { rf.ck.textContent = 'Started'; rf.ck.className = 'sc done'; }
-    else if (t.start + a <= ref) { rf.ck.textContent = 'done'; rf.ck.className = 'sc done'; }
-    else { rf.ck.textContent = clockText(t.start + a + shift); rf.ck.className = 'sc'; }
+    if (!same || a === null || stepBlankRow(stepW.rows[i])) {
+      rf.ck.textContent = ''; rf.ck.className = 'sc';
+      if (rf.plan !== undefined) { rf.at.textContent = rf.plan; }
+      rf.at.title = '';
+      continue;
+    }
+    off = pauseShift(t, a, now);
+    if (a === 0) { rf.ck.textContent = 'Started'; rf.ck.className = 'sc done'; rf.at.title = ''; continue; }
+    rf.at.textContent = fmt(a + off) + (i === lastIdx ? ' - cooking finished' : '');
+    rf.at.title = off > 0 ? ('Planned ' + fmt(a) + ', plus ' + fmt(off) + ' paused') : '';
+    if (t.start + a <= ref) { rf.ck.textContent = 'done'; rf.ck.className = 'sc done'; }
+    else { rf.ck.textContent = clockText(orig + a + off); rf.ck.className = 'sc'; }
   }
   sbLive.hidden = !live;
-  if (live) { sbLive.textContent = same ? ('This timer is ' + (t.phase === 'paused' ? 'paused' : 'running') + '. Clock times include any time paused. Edits apply the next time you press Start.') : 'Edits apply the next time you press Start.'; }
+  if (live) { sbLive.textContent = same ? ('This timer is ' + (t.phase === 'paused' ? 'paused' : 'running') + '. Rings at and Clock time include any time paused. Edits apply the next time you press Start.') : 'Edits apply the next time you press Start.'; }
 }
 function stepRefresh() {
   var abs = stepTimes(stepW), i, rf, r, bad = 0, n = 0, alarms = 0, last = 0, lastIdx = -1;
@@ -581,6 +598,7 @@ function stepRefresh() {
   }
   if (lastIdx >= 0 && stepRefs[lastIdx]) { stepRefs[lastIdx].at.textContent += ' - cooking finished'; }
   sbNote.textContent = bad ? 'Fix the rows marked in red.' : (n ? (n + (n === 1 ? ' step' : ' steps') + ', ' + alarms + (alarms === 1 ? ' alarm' : ' alarms') + (alarms ? ', cooking finished at ' + fmt(last) : '') + '.') : 'Type each step and its time. Use 0 for the starting step.');
+  for (i = 0; i < stepRefs.length; i++) { if (stepRefs[i]) { stepRefs[i].plan = stepRefs[i].at.textContent; } }
   stepClockRefresh();
 }
 function stepRow(i) {
@@ -689,7 +707,7 @@ function start(t) {
   t.sched = sch ? sch.list : null; t.cur = sch ? sch.startAct : ''; t.runKey = (sch && t.steps) ? stepKey(t.steps) : '';
   t.endMs = sch ? sch.list[sch.list.length - 1].ms : (cnt > 0 ? cnt * ims : 0);
   t.start = Date.now();
-  t.n = 0; t.rung = 0; t.missed = 0;
+  t.n = 0; t.rung = 0; t.missed = 0; t.pauses = [];
   t.nextDue = t.start + (t.sched ? t.sched[0].ms : ims);
   t.phase = 'running'; t.pausedAt = 0;
   if (sch && sch.note) { msg(t, sch.note); }
@@ -706,7 +724,7 @@ function pauseResume(t) {
   var d;
   if (t.phase === 'running') { stopRing(t); t.phase = 'paused'; t.pausedAt = Date.now(); }
   else if (t.phase === 'paused') {
-    d = Date.now() - t.pausedAt;
+    d = Date.now() - t.pausedAt; if (!t.pauses) { t.pauses = []; } t.pauses.push({ at: t.pausedAt - t.start, len: d });
     t.start += d; if (t.nextDue) { t.nextDue += d; }
     t.phase = 'running'; t.pausedAt = 0;
   }
