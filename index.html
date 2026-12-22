@@ -66,7 +66,7 @@ input.ev[hidden], select.evu[hidden], textarea.act[hidden], .stb[hidden], .stsum
 .stb { margin-top:2px; } .stsum { font-size:12px; color:#000000; max-width:190px; margin-top:4px; }
 #stepBox { position:fixed; inset:0; background:rgba(0,0,0,0.45); display:flex; align-items:center; justify-content:center; z-index:45; } #stepBox[hidden] { display:none; }
 .sb { background:#fff; border:3px solid #2f6fb3; border-radius:12px; padding:16px 20px; width:1000px; max-width:96vw; max-height:88vh; display:flex; flex-direction:column; box-shadow:0 8px 40px rgba(0,0,0,0.4); }
-.sb h2 { margin:0 0 8px; color:#2f6fb3; font-size:22px; } .sbo { display:flex; flex-wrap:wrap; gap:14px; align-items:center; margin-bottom:8px; } .sbt { overflow:auto; }
+.sb h2 { margin:0; color:#2f6fb3; font-size:22px; } .sbh { display:flex; align-items:center; gap:18px; margin:0 0 8px; } .sbo { display:flex; flex-wrap:wrap; gap:14px; align-items:center; margin-bottom:8px; } .sbt { overflow:auto; }
 #sbTab { width:100%; } #sbTab input.sa { width:100%; min-width:400px; box-sizing:border-box; } #sbTab input.sv { width:90px; } #sbTab td.n { width:28px; text-align:center; } #sbTab td.b { white-space:nowrap; } #sbTab td.k { white-space:nowrap; } .sc { font-weight:600; color:#0E3F22; } .sc.done { font-weight:400; color:#777777; } #sbTab td.r { white-space:nowrap; }
 #cfBox { position:fixed; inset:0; background:rgba(0,0,0,0.45); display:flex; align-items:center; justify-content:center; z-index:70; } #cfBox[hidden] { display:none; }
 .cf { background:#fff; border:3px solid #c97a5f; border-radius:12px; padding:16px 20px; width:520px; max-width:92vw; box-shadow:0 8px 40px rgba(0,0,0,0.4); } .cf h2 { margin:0 0 8px; color:#9b3d1f; font-size:21px; } .cf p { margin:0 0 16px; font-size:16px; line-height:1.4; }
@@ -87,7 +87,7 @@ td.nx { white-space:pre-line; }
 </style>
 </head>
 <body>
-<h1>Cooking Multi-Timer <small style="font-size:12px;color:#888;font-weight:400">version R104</small></h1>
+<h1>Cooking Multi-Timer <small style="font-size:12px;color:#888;font-weight:400">version R106</small></h1>
 
 
 
@@ -140,7 +140,7 @@ td.nx { white-space:pre-line; }
 <li>A time with a colon is always hours and minutes: 1:30 is 1 hour 30 minutes. A plain number uses the unit you chose.</li>
 <li>A first time of 0 is the <b>starting step</b>. It does not ring. It shows as Now so you know what to do first. The Next alarm in column and the floating window show Now and Next while the timer runs.</li>
 <li>The <b>last step</b> is the cooking finished time. The Total Time box fills in by itself with that time and is greyed out and locked while Step table is chosen. The timer, Time left and Finishes at all end at the last step, and its alarm is the finish alarm.</li>
-<li>While a step timer is running or paused, press <b>Edit steps</b> to see a <b>Clock time</b> column: the real time each step will ring, such as 7:42:10 PM. Both the Rings at and Clock time columns include any time you have paused: after a pause every step that has not rung yet moves later by the time paused, and they keep moving later while the timer is paused. Hover over a Rings at time to see the plan and the time paused. Steps that have already rung show done. The window also has a <b>Pause</b> button (it reads <b>Resume</b> while the timer is paused) so you can pause the timer without closing the window. Changes you make in the table apply the next time you press Start, and the column is blank for edited rows until then.</li>
+<li>While a step timer is running or paused, press <b>Edit steps</b> to see a <b>Clock time</b> column: the real time each step will ring, such as 7:42:10 PM. Both the Rings at and Clock time columns include any time you have paused: after a pause every step that has not rung yet moves later by the time paused, and they keep moving later while the timer is paused. Hover over a Rings at time to see the plan and the time paused. Steps that have already rung show done. A <b>Pause</b> button sits at the top, beside the window title, while the timer is running. It changes to <b>Resume</b> while the timer is paused, so you can pause and resume without leaving the window. The button at the bottom right reads <b>Done</b>, or <b>Resume</b> while the timer is paused: that one resumes the timer and takes you back to the timers. (Escape, or a click outside the window, closes it and leaves the timer paused.) Changes you make in the table apply the next time you press Start, and the column is blank for edited rows until then.</li>
 <li>Steps must be at least 10 seconds apart. Changes to the table apply the next time you press Start. If something is wrong, a message under Status says what to fix.</li>
 </ul>
 <h3>Starting, stopping and resetting</h3>
@@ -194,11 +194,11 @@ td.nx { white-space:pre-line; }
 </ul>
 </div><div class="abtn"><button type="button" class="go" id="infoClose">Close</button></div></div></div>
 <div id="cfBox" hidden><div class="cf"><h2 id="cfTitle"></h2><p id="cfMsg"></p><div class="cfb" id="cfBtns"></div></div></div>
-<div id="stepBox" hidden><div class="sb"><h2 id="sbTitle">Steps</h2>
+<div id="stepBox" hidden><div class="sb"><div class="sbh"><h2 id="sbTitle">Steps</h2><button type="button" class="pz" id="sbPause" hidden>Pause</button></div>
 <div class="sbo"><label>Time unit <select id="sbUnit"><option value="seconds">seconds</option><option value="minutes">minutes</option><option value="hours">hours</option></select></label> <label>Times are <select id="sbBasis"><option value="gap">the wait after the previous step</option><option value="start">counted from the start</option></select></label></div>
 <div class="sbt"><table id="sbTab"><thead><tr><th>#</th><th>Step (action)</th><th id="sbHd">Wait</th><th>Rings at</th><th>Clock time</th><th></th></tr></thead><tbody id="sbBody"></tbody></table></div>
 <div class="sbn" id="sbNote"></div><div class="sbn" id="sbLive" hidden></div>
-<div class="sbb"><span><button type="button" id="sbAdd">Add step</button> <button type="button" id="sbClear">Clear all</button></span><span><button type="button" class="pz" id="sbPause" hidden>Pause</button> <button type="button" class="go" id="sbDone">Done</button></span></div></div></div>
+<div class="sbb"><span><button type="button" id="sbAdd">Add step</button> <button type="button" id="sbClear">Clear all</button></span><button type="button" class="go" id="sbDone">Done</button></div></div></div>
 <div id="ivTip" hidden></div>
 <div id="alertBox" hidden><div class="ab"><h2>Time is up</h2><div id="abList"></div><div class="abtn"><button type="button" class="go" id="abAll">Dismiss all</button></div></div></div>
 <table>
@@ -464,7 +464,7 @@ function msg(t, text) { t.q('.msg').textContent = text || ''; }
 /* Step table: a list of steps, each with an action and a time (the wait after the previous step, or counted from Start). */
 var stepT = null, stepW = null, stepRefs = [];
 var sbBox = document.getElementById('stepBox'), sbBody = document.getElementById('sbBody'), sbUnit = document.getElementById('sbUnit'), sbBasis = document.getElementById('sbBasis');
-var sbPause = document.getElementById('sbPause'), sbLive = document.getElementById('sbLive'), sbNote = document.getElementById('sbNote'), sbTitle = document.getElementById('sbTitle'), sbHd = document.getElementById('sbHd');
+var sbDone = document.getElementById('sbDone'), sbPause = document.getElementById('sbPause'), sbLive = document.getElementById('sbLive'), sbNote = document.getElementById('sbNote'), sbTitle = document.getElementById('sbTitle'), sbHd = document.getElementById('sbHd');
 function stepBlank() { return { a: '', v: '' }; }
 function stepDefault() { return { unit: 'minutes', basis: 'gap', rows: [stepBlank(), stepBlank(), stepBlank()] }; }
 function stepCopy(w) { return { unit: w.unit, basis: w.basis, rows: w.rows.map(function (r) { return { a: r.a, v: r.v }; }) }; }
@@ -589,6 +589,8 @@ function stepClockRefresh() {
   sbPause.hidden = !(t.phase === 'running' || t.phase === 'paused');
   sbPause.textContent = (t.phase === 'paused') ? 'Resume' : 'Pause';
   sbPause.title = (t.phase === 'paused') ? 'Resume this timer (the remaining alarms move later by the time paused)' : 'Pause this timer';
+  sbDone.textContent = (t.phase === 'paused') ? 'Resume' : 'Done';
+  sbDone.title = (t.phase === 'paused') ? 'Resume this timer and go back to the timers. The remaining alarms move later by the time paused.' : 'Save the steps and go back to the timers';
   sbLive.hidden = !live;
   if (live) { sbLive.textContent = same ? ('This timer is ' + (t.phase === 'paused' ? 'paused' : 'running') + '. Rings at and Clock time include any time paused. Edits apply the next time you press Start.') : 'Edits apply the next time you press Start.'; }
 }
@@ -667,7 +669,7 @@ sbUnit.onchange = function () { if (stepW) { stepW.unit = sbUnit.value; stepRefr
 sbBasis.onchange = function () { if (stepW) { stepW.basis = sbBasis.value; stepRender(); } };
 document.getElementById('sbAdd').onclick = function () { if (stepW) { stepAdd(true); } };
 document.getElementById('sbClear').onclick = function () { if (stepW) { stepW.rows = [stepBlank(), stepBlank(), stepBlank()]; stepRender(); } };
-document.getElementById('sbDone').onclick = closeSteps;
+sbDone.onclick = function () { var t = stepT; if (t && t.phase === 'paused') { pauseResume(t); tick(); } closeSteps(); };
 sbPause.onclick = function () { if (stepT && (stepT.phase === 'running' || stepT.phase === 'paused')) { pauseResume(stepT); tick(); stepClockRefresh(); } };
 sbBox.onclick = function (e) { if (e.target === sbBox) { closeSteps(); } };
 document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !sbBox.hidden) { closeSteps(); } });
