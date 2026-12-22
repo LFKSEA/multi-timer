@@ -67,7 +67,7 @@ input.ev[hidden], select.evu[hidden], textarea.act[hidden], .stb[hidden], .stsum
 #stepBox { position:fixed; inset:0; background:rgba(0,0,0,0.45); display:flex; align-items:center; justify-content:center; z-index:45; } #stepBox[hidden] { display:none; }
 .sb { background:#fff; border:3px solid #2f6fb3; border-radius:12px; padding:16px 20px; width:1000px; max-width:96vw; max-height:88vh; display:flex; flex-direction:column; box-shadow:0 8px 40px rgba(0,0,0,0.4); }
 .sb h2 { margin:0 0 8px; color:#2f6fb3; font-size:22px; } .sbo { display:flex; flex-wrap:wrap; gap:14px; align-items:center; margin-bottom:8px; } .sbt { overflow:auto; }
-#sbTab { width:100%; } #sbTab input.sa { width:100%; min-width:400px; box-sizing:border-box; } #sbTab input.sv { width:90px; } #sbTab td.n { width:28px; text-align:center; } #sbTab td.b { white-space:nowrap; } #sbTab td.r { white-space:nowrap; }
+#sbTab { width:100%; } #sbTab input.sa { width:100%; min-width:400px; box-sizing:border-box; } #sbTab input.sv { width:90px; } #sbTab td.n { width:28px; text-align:center; } #sbTab td.b { white-space:nowrap; } #sbTab td.k { white-space:nowrap; } .sc { font-weight:600; color:#0E3F22; } .sc.done { font-weight:400; color:#777777; } #sbTab td.r { white-space:nowrap; }
 .sr { font-weight:600; } .sr.bad { color:#c0392b; } .sbn { margin:8px 0; font-size:13px; color:#333; } .sbb { display:flex; gap:10px; justify-content:space-between; } .sb button { font-size:15px; padding:6px 14px; }
 td.nx { white-space:pre-line; }
 #infoBox { position:fixed; inset:0; background:rgba(0,0,0,0.45); display:flex; align-items:center; justify-content:center; z-index:40; }
@@ -84,7 +84,7 @@ td.nx { white-space:pre-line; }
 </style>
 </head>
 <body>
-<h1>Cooking Multi-Timer <small style="font-size:12px;color:#888;font-weight:400">version R99</small></h1>
+<h1>Cooking Multi-Timer <small style="font-size:12px;color:#888;font-weight:400">version R100</small></h1>
 
 
 
@@ -137,6 +137,7 @@ td.nx { white-space:pre-line; }
 <li>A time with a colon is always hours and minutes: 1:30 is 1 hour 30 minutes. A plain number uses the unit you chose.</li>
 <li>A first time of 0 is the <b>starting step</b>. It does not ring. It shows as Now so you know what to do first. The Next alarm in column and the floating window show Now and Next while the timer runs.</li>
 <li>The <b>last step</b> is the cooking finished time. The Total Time box fills in by itself with that time and is greyed out and locked while Step table is chosen. The timer, Time left and Finishes at all end at the last step, and its alarm is the finish alarm.</li>
+<li>While a step timer is running or paused, press <b>Edit steps</b> to see a <b>Clock time</b> column: the real time each step will ring, such as 7:42:10 PM. It includes any time you have paused, and it keeps moving later while the timer is paused. Steps that have already rung show done. Changes you make in the table apply the next time you press Start, and the column is blank for edited rows until then.</li>
 <li>Steps must be at least 10 seconds apart. Changes to the table apply the next time you press Start. If something is wrong, a message under Status says what to fix.</li>
 </ul>
 <h3>Starting, stopping and resetting</h3>
@@ -191,8 +192,8 @@ td.nx { white-space:pre-line; }
 </div><div class="abtn"><button type="button" class="go" id="infoClose">Close</button></div></div></div>
 <div id="stepBox" hidden><div class="sb"><h2 id="sbTitle">Steps</h2>
 <div class="sbo"><label>Time unit <select id="sbUnit"><option value="seconds">seconds</option><option value="minutes">minutes</option><option value="hours">hours</option></select></label> <label>Times are <select id="sbBasis"><option value="gap">the wait after the previous step</option><option value="start">counted from the start</option></select></label></div>
-<div class="sbt"><table id="sbTab"><thead><tr><th>#</th><th>Step (action)</th><th id="sbHd">Wait</th><th>Rings at</th><th></th></tr></thead><tbody id="sbBody"></tbody></table></div>
-<div class="sbn" id="sbNote"></div>
+<div class="sbt"><table id="sbTab"><thead><tr><th>#</th><th>Step (action)</th><th id="sbHd">Wait</th><th>Rings at</th><th>Clock time</th><th></th></tr></thead><tbody id="sbBody"></tbody></table></div>
+<div class="sbn" id="sbNote"></div><div class="sbn" id="sbLive" hidden></div>
 <div class="sbb"><span><button type="button" id="sbAdd">Add step</button> <button type="button" id="sbClear">Clear all</button></span><button type="button" class="go" id="sbDone">Done</button></div></div></div>
 <div id="ivTip" hidden></div>
 <div id="alertBox" hidden><div class="ab"><h2>Time is up</h2><div id="abList"></div><div class="abtn"><button type="button" class="go" id="abAll">Dismiss all</button></div></div></div>
@@ -459,7 +460,7 @@ function msg(t, text) { t.q('.msg').textContent = text || ''; }
 /* Step table: a list of steps, each with an action and a time (the wait after the previous step, or counted from Start). */
 var stepT = null, stepW = null, stepRefs = [];
 var sbBox = document.getElementById('stepBox'), sbBody = document.getElementById('sbBody'), sbUnit = document.getElementById('sbUnit'), sbBasis = document.getElementById('sbBasis');
-var sbNote = document.getElementById('sbNote'), sbTitle = document.getElementById('sbTitle'), sbHd = document.getElementById('sbHd');
+var sbLive = document.getElementById('sbLive'), sbNote = document.getElementById('sbNote'), sbTitle = document.getElementById('sbTitle'), sbHd = document.getElementById('sbHd');
 function stepBlank() { return { a: '', v: '' }; }
 function stepDefault() { return { unit: 'minutes', basis: 'gap', rows: [stepBlank(), stepBlank(), stepBlank()] }; }
 function stepCopy(w) { return { unit: w.unit, basis: w.basis, rows: w.rows.map(function (r) { return { a: r.a, v: r.v }; }) }; }
@@ -538,6 +539,35 @@ function syncStepTotal(t) {
   v = last / (UNIT[u] * 1000);
   t.q('.tot').value = String(Math.round(v * 1000) / 1000); t.q('.totu').value = u;
 }
+function stepKey(w) {
+  return JSON.stringify([w.unit, w.basis, stepClean(w).map(function (r) { return [String(r.a).replace(/^\s+|\s+$/g, ''), String(r.v).replace(/\s+/g, '')]; })]);
+}
+function clockText(ms) {
+  var d = new Date(ms), s = d.toLocaleTimeString();
+  if (d.toDateString() !== new Date().toDateString()) { s = d.toLocaleDateString(undefined, { weekday: 'short' }) + ' ' + s; }
+  return s;
+}
+/* Clock time column: the real time each step of a running or paused timer will ring (it includes any time paused). */
+function stepClockRefresh() {
+  var t = stepT, live, same, abs, now, ref, shift, i, rf, a;
+  if (!t || !stepW) { return; }
+  live = (t.phase === 'running' || t.phase === 'paused') && !!t.sched && !!t.runKey;
+  same = live && stepKey(stepW) === t.runKey;
+  now = Date.now(); ref = (t.phase === 'paused' && t.pausedAt) ? t.pausedAt : now;
+  shift = ref < now ? now - ref : 0;
+  abs = stepTimes(stepW);
+  for (i = 0; i < stepW.rows.length; i++) {
+    rf = stepRefs[i];
+    if (!rf) { continue; }
+    a = abs[i];
+    if (!same || a === null || stepBlankRow(stepW.rows[i])) { rf.ck.textContent = ''; rf.ck.className = 'sc'; continue; }
+    if (a === 0) { rf.ck.textContent = 'Started'; rf.ck.className = 'sc done'; }
+    else if (t.start + a <= ref) { rf.ck.textContent = 'done'; rf.ck.className = 'sc done'; }
+    else { rf.ck.textContent = clockText(t.start + a + shift); rf.ck.className = 'sc'; }
+  }
+  sbLive.hidden = !live;
+  if (live) { sbLive.textContent = same ? ('This timer is ' + (t.phase === 'paused' ? 'paused' : 'running') + '. Clock times include any time paused. Edits apply the next time you press Start.') : 'Edits apply the next time you press Start.'; }
+}
 function stepRefresh() {
   var abs = stepTimes(stepW), i, rf, r, bad = 0, n = 0, alarms = 0, last = 0, lastIdx = -1;
   for (i = 0; i < stepW.rows.length; i++) {
@@ -551,6 +581,7 @@ function stepRefresh() {
   }
   if (lastIdx >= 0 && stepRefs[lastIdx]) { stepRefs[lastIdx].at.textContent += ' - cooking finished'; }
   sbNote.textContent = bad ? 'Fix the rows marked in red.' : (n ? (n + (n === 1 ? ' step' : ' steps') + ', ' + alarms + (alarms === 1 ? ' alarm' : ' alarms') + (alarms ? ', cooking finished at ' + fmt(last) : '') + '.') : 'Type each step and its time. Use 0 for the starting step.');
+  stepClockRefresh();
 }
 function stepRow(i) {
   var r = stepW.rows[i], tr = document.createElement('tr'), c0 = document.createElement('td'), c1 = document.createElement('td'), c2 = document.createElement('td'), c3 = document.createElement('td'), c4 = document.createElement('td');
@@ -558,7 +589,7 @@ function stepRow(i) {
   c0.className = 'n'; c0.textContent = String(i + 1); c3.className = 'r'; c4.className = 'b';
   a.type = 'text'; a.className = 'sa'; a.placeholder = 'Add ingredient, saute, ingredient, stir, turn, baste, etc.'; a.value = r.a;
   v.type = 'text'; v.className = 'sv'; v.placeholder = i === 0 ? '0' : 'e.g. 5'; v.value = r.v;
-  at.className = 'sr';
+  at.className = 'sr'; var ckc = document.createElement('td'), ck = document.createElement('span'); ckc.className = 'k'; ck.className = 'sc'; ckc.appendChild(ck);
   bu.type = 'button'; bu.textContent = '\u25B2'; bu.title = 'Move up'; bd.type = 'button'; bd.textContent = '\u25BC'; bd.title = 'Move down'; bx.type = 'button'; bx.textContent = '\u2715'; bx.title = 'Delete this step';
   a.oninput = function () { stepW.rows[i].a = a.value; stepRefresh(); };
   v.oninput = function () { stepW.rows[i].v = v.value; stepRefresh(); };
@@ -568,9 +599,9 @@ function stepRow(i) {
   bd.onclick = function () { var x; if (i < stepW.rows.length - 1) { x = stepW.rows[i]; stepW.rows[i] = stepW.rows[i + 1]; stepW.rows[i + 1] = x; stepRender(); } };
   bx.onclick = function () { stepW.rows.splice(i, 1); if (!stepW.rows.length) { stepW.rows.push(stepBlank()); } stepRender(); };
   c1.appendChild(a); c2.appendChild(v); c3.appendChild(at); c4.appendChild(bu); c4.appendChild(bd); c4.appendChild(bx);
-  tr.appendChild(c0); tr.appendChild(c1); tr.appendChild(c2); tr.appendChild(c3); tr.appendChild(c4);
+  tr.appendChild(c0); tr.appendChild(c1); tr.appendChild(c2); tr.appendChild(c3); tr.appendChild(ckc); tr.appendChild(c4);
   sbBody.appendChild(tr);
-  stepRefs[i] = { a: a, v: v, at: at };
+  stepRefs[i] = { a: a, v: v, at: at, ck: ck };
 }
 function stepRender() {
   var i;
@@ -655,7 +686,7 @@ function start(t) {
   stopRing(t);
   t.intervalMs = ims;
   t.count = cnt;
-  t.sched = sch ? sch.list : null; t.cur = sch ? sch.startAct : '';
+  t.sched = sch ? sch.list : null; t.cur = sch ? sch.startAct : ''; t.runKey = (sch && t.steps) ? stepKey(t.steps) : '';
   t.endMs = sch ? sch.list[sch.list.length - 1].ms : (cnt > 0 ? cnt * ims : 0);
   t.start = Date.now();
   t.n = 0; t.rung = 0; t.missed = 0;
@@ -861,6 +892,7 @@ function tick() {
     } catch (e) { showErr('timer ' + (t.i + 1) + ': ' + e.message); }
     if (t.ring && !ringing) { ringing = t; }
   });
+  try { if (!sbBox.hidden && stepT) { stepClockRefresh(); } } catch (e4) { showErr('steps window: ' + e4.message); }
   try { showAlerts(); } catch (e2) { showErr('alert: ' + e2.message); }
   try { updatePop(now); } catch (e3) { showErr('floating window: ' + e3.message); }
   var nRun = timers.filter(function (t) { return t.phase === 'running'; }).length;
