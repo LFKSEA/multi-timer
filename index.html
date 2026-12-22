@@ -16,13 +16,13 @@ button:hover { background:#eef3f8; }
 button.go { background:var(--ac); color:#fff; border-color:var(--ac); }
 button.stop { background:#c0392b; color:#fff; border-color:#c0392b; }
 #infoBtn { background:#FFFC00; border-color:#b8b500; color:#000; font-weight:700; }
-button.st, #startAll { background:#A8E6B0; border-color:#5aa866; color:#000; font-weight:600; }
+button.pz { background:#FFE08A; border-color:#c9a227; color:#000; font-weight:600; } button.pz:disabled { opacity:0.5; cursor:not-allowed; } button.st, #startAll { background:#A8E6B0; border-color:#5aa866; color:#000; font-weight:600; }
 button.sp, #stopAll { background:#F7B09A; border-color:#c97a5f; color:#000; font-weight:600; }
 #infoBtn:hover, button.st:hover, #startAll:hover, button.sp:hover, #stopAll:hover { filter:brightness(0.92); }
 /* 3-D bevelled buttons (R81) */
 :root { --bev: linear-gradient(to bottom, rgba(255,255,255,0.65) 0%, rgba(255,255,255,0.15) 48%, rgba(0,0,0,0.00) 52%, rgba(0,0,0,0.10) 100%); --bevp: linear-gradient(to bottom, rgba(0,0,0,0.16), rgba(0,0,0,0.03)); }
-button, button:hover, button.go, button.stop, button.st, button.sp, #infoBtn, #startAll, #stopAll, #infoBtn:hover, #startAll:hover, #stopAll:hover { background-image: var(--bev); box-shadow: inset 0 1px 0 rgba(255,255,255,0.85), inset 0 -2px 0 rgba(0,0,0,0.22), 0 2px 3px rgba(0,0,0,0.30); }
-button:active, button.go:active, button.stop:active, button.st:active, button.sp:active, #infoBtn:active, #startAll:active, #stopAll:active { background-image: var(--bevp); box-shadow: inset 0 2px 5px rgba(0,0,0,0.40); transform: translateY(1px); }
+button, button:hover, button.go, button.stop, button.st, button.sp, button.pz, #infoBtn, #startAll, #stopAll, #infoBtn:hover, #startAll:hover, #stopAll:hover { background-image: var(--bev); box-shadow: inset 0 1px 0 rgba(255,255,255,0.85), inset 0 -2px 0 rgba(0,0,0,0.22), 0 2px 3px rgba(0,0,0,0.30); }
+button:active, button.go:active, button.stop:active, button.st:active, button.sp:active, button.pz:active, #infoBtn:active, #startAll:active, #stopAll:active { background-image: var(--bevp); box-shadow: inset 0 2px 5px rgba(0,0,0,0.40); transform: translateY(1px); }
 table { border-collapse:collapse; background:#fff; width:100%; }
 th, td { border:1px solid var(--bd); padding:5px 6px; vertical-align:middle; text-align:left; }
 th { background:#000DCC; color:#fff; font-weight:700; white-space:nowrap; text-align:center; }
@@ -36,7 +36,7 @@ textarea.lab { font:inherit; border:1px solid #bbb; border-radius:4px; padding:3
 .s-Running { color:#0E3F22; }
 .s-Ringing { color:#c0392b; animation: ia-blink 1s steps(1, end) infinite; }
 .s-Finished { color:#c0392b; }
-.s-Stopped { color:#5E2600; }
+.s-Stopped { color:#5E2600; } .s-Paused { color:#7A4B00; }
 progress { width:76px; height:14px; vertical-align:middle; }
 .msg { color:#651E17; font-size:12px; }
 .file { font-size:12px; color:#000000; }
@@ -84,7 +84,7 @@ td.nx { white-space:pre-line; }
 </style>
 </head>
 <body>
-<h1>Cooking Multi-Timer <small style="font-size:12px;color:#888;font-weight:400">version R98</small></h1>
+<h1>Cooking Multi-Timer <small style="font-size:12px;color:#888;font-weight:400">version R99</small></h1>
 
 
 
@@ -142,7 +142,8 @@ td.nx { white-space:pre-line; }
 <h3>Starting, stopping and resetting</h3>
 <ul>
 <li><b>Start</b> begins that timer. Once a timer has run, finished or been stopped, the button reads <b>Restart</b>: it runs the timer again from the beginning with the same settings, or with any changes you make to the boxes first. If a choice is missing, a message under Status says which one.</li>
-<li><b>Stop</b> ends the timer and silences it.</li>
+<li><b>Pause</b> freezes a running timer, for example when a step is taking longer than planned. Status shows Paused, any ringing alarm is silenced, and the countdowns stand still. Press <b>Resume</b> (the same button) and every remaining alarm moves later by the time you spent paused, so the gaps between the remaining steps stay the same. You can pause and resume as often as you like. A paused timer is not kept if you reload the page.</li>
+<li><b>Stop</b> ends the timer and silences it. It also ends a paused timer.</li>
 <li><b>Reset</b> stops the timer, clears its progress and empties Timer Label, Action, Interval Time (or the steps), Total Time and the unit boxes. It sets Ring Timing to At the end only and Ring Repeat to Until silenced, and keeps the Ring Sound. The small ▾ button beside Reset opens two choices: <b>Reset, keep sound</b> (same as Reset) and <b>Reset + sound</b>, which also clears the Ring Sound, any chosen audio file or web address, and the Stop after boxes (back to 15 s).</li>
 <li><b>Start all</b>, <b>Stop all</b>, <b>Reset all</b> and <b>Silence all</b> in the top bar work on every timer. The small ▾ beside <b>Reset all</b> offers the same two choices for every timer: keep the sounds, or clear them too.</li>
 </ul>
@@ -555,7 +556,7 @@ function stepRow(i) {
   var r = stepW.rows[i], tr = document.createElement('tr'), c0 = document.createElement('td'), c1 = document.createElement('td'), c2 = document.createElement('td'), c3 = document.createElement('td'), c4 = document.createElement('td');
   var a = document.createElement('input'), v = document.createElement('input'), at = document.createElement('span'), bu = document.createElement('button'), bd = document.createElement('button'), bx = document.createElement('button');
   c0.className = 'n'; c0.textContent = String(i + 1); c3.className = 'r'; c4.className = 'b';
-  a.type = 'text'; a.className = 'sa'; a.placeholder = 'Add ingredient, saute ingredient, stir, turn, baste, etc.'; a.value = r.a;
+  a.type = 'text'; a.className = 'sa'; a.placeholder = 'Add ingredient, saute, ingredient, stir, turn, baste, etc.'; a.value = r.a;
   v.type = 'text'; v.className = 'sv'; v.placeholder = i === 0 ? '0' : 'e.g. 5'; v.value = r.v;
   at.className = 'sr';
   bu.type = 'button'; bu.textContent = '\u25B2'; bu.title = 'Move up'; bd.type = 'button'; bd.textContent = '\u25BC'; bd.title = 'Move down'; bx.type = 'button'; bx.textContent = '\u2715'; bx.title = 'Delete this step';
@@ -659,7 +660,7 @@ function start(t) {
   t.start = Date.now();
   t.n = 0; t.rung = 0; t.missed = 0;
   t.nextDue = t.start + (t.sched ? t.sched[0].ms : ims);
-  t.phase = 'running';
+  t.phase = 'running'; t.pausedAt = 0;
   if (sch && sch.note) { msg(t, sch.note); }
   wake();
   if (document.getElementById('chkAutoPop').checked && !pip) { openPop(true); }
@@ -667,11 +668,21 @@ function start(t) {
 }
 function stopTimer(t) {
   stopRing(t);
-  if (t.phase === 'running') { t.phase = 'stopped'; t.nextDue = 0; }
+  if (t.phase === 'running' || t.phase === 'paused') { t.phase = 'stopped'; t.nextDue = 0; t.pausedAt = 0; }
+}
+/* Pause / Resume: while paused the clock stands still; on Resume every remaining alarm moves later by the time spent paused. */
+function pauseResume(t) {
+  var d;
+  if (t.phase === 'running') { stopRing(t); t.phase = 'paused'; t.pausedAt = Date.now(); }
+  else if (t.phase === 'paused') {
+    d = Date.now() - t.pausedAt;
+    t.start += d; if (t.nextDue) { t.nextDue += d; }
+    t.phase = 'running'; t.pausedAt = 0;
+  }
 }
 function resetTimer(t, withSound) {
   stopRing(t);
-  t.phase = 'ready';
+  t.phase = 'ready'; t.pausedAt = 0;
   t.nextDue = 0;
   t.n = 0; t.rung = 0; t.missed = 0; t.count = 0;
   msg(t, '');
@@ -702,12 +713,12 @@ function fmt(ms) {
   var s = Math.max(0, Math.ceil(ms / 1000)), h = Math.floor(s / 3600), m = Math.floor(s % 3600 / 60), x = s % 60;
   return h + ':' + (m < 10 ? '0' : '') + m + ':' + (x < 10 ? '0' : '') + x;
 }
-var NAMES = { ready: 'Ready', running: 'Running', finished: 'Finished', stopped: 'Stopped' };
+var NAMES = { ready: 'Ready', running: 'Running', finished: 'Finished', stopped: 'Stopped', paused: 'Paused' };
 function endMsOf(t) { return t.sched ? t.endMs : t.count * t.intervalMs; }
 function nextAct(t) { var s = t.sched ? t.sched[t.n] : null; return (s && s.act) ? '\nNext: ' + s.act : ''; }
 function nowAct(t) { return t.cur ? '\nNow: ' + t.cur : ''; }
 function endText(t) {
-  var d = new Date(t.start + endMsOf(t)), s = d.toLocaleTimeString();
+  var d = new Date(t.start + endMsOf(t) + ((t.phase === 'paused' && t.pausedAt) ? Date.now() - t.pausedAt : 0)), s = d.toLocaleTimeString();
   if (d.toDateString() !== new Date().toDateString()) { s = d.toLocaleDateString(undefined, { weekday: 'short' }) + ' ' + s; }
   return s;
 }
@@ -719,25 +730,25 @@ function paintRow(t) {
   for (k = 0; k < cells.length; k++) { cells[k].style.backgroundColor = bg; }
 }
 function draw(t, now) {
-  var st = t.ring ? 'Ringing' : NAMES[t.phase];
-  var live = (t.phase === 'running' || t.phase === 'finished');
+  var st = t.ring ? 'Ringing' : NAMES[t.phase], ref = (t.phase === 'paused' && t.pausedAt) ? t.pausedAt : now, pz = (t.phase === 'paused');
+  var live = (t.phase === 'running' || t.phase === 'finished' || pz);
   var s = t.q('.stt'), p;
-  s.textContent = st; t.q('.st').textContent = (t.phase === 'ready') ? 'Start' : 'Restart'; t.q('.st').title = (t.phase === 'ready') ? 'Start this timer' : 'Run this timer again from the beginning';
+  s.textContent = st; t.q('.pz').textContent = pz ? 'Resume' : 'Pause'; t.q('.pz').title = pz ? 'Resume this timer (the remaining alarms move later by the time paused)' : 'Pause this timer'; t.q('.pz').disabled = !(t.phase === 'running' || pz); t.q('.st').textContent = (t.phase === 'ready') ? 'Start' : 'Restart'; t.q('.st').title = (t.phase === 'ready') ? 'Start this timer' : 'Run this timer again from the beginning';
   s.className = 'stt s-' + st; s.parentNode.classList.toggle('sty', st === 'Ringing');
   t.tr.className = t.ring ? 'ring' : '';
   paintRow(t);
   t.q('.rg').textContent = live ? (t.count > 0 ? endText(t) : 'No end') : '';
   if (live && t.count > 0) {
-    p = t.phase === 'finished' ? 1 : Math.min(1, (now - t.start) / endMsOf(t));
+    p = t.phase === 'finished' ? 1 : Math.min(1, (ref - t.start) / endMsOf(t));
     t.q('.pg').value = p;
     t.q('.pc').textContent = Math.floor(p * 100) + '%';
-    t.q('.lf').textContent = t.phase === 'finished' ? '0:00:00' : fmt(t.start + endMsOf(t) - now);
+    t.q('.lf').textContent = t.phase === 'finished' ? '0:00:00' : fmt(t.start + endMsOf(t) - ref);
   } else {
     t.q('.pg').value = 0;
     t.q('.pc').textContent = '';
-    t.q('.lf').textContent = t.phase === 'running' ? 'No limit' : '';
+    t.q('.lf').textContent = (t.phase === 'running' || pz) ? 'No limit' : '';
   }
-  t.q('.nx').textContent = (t.phase === 'running' && t.nextDue) ? fmt(t.nextDue - now) + ' (' + new Date(t.nextDue).toLocaleTimeString() + ')' + nowAct(t) + nextAct(t) : '';
+  t.q('.nx').textContent = ((t.phase === 'running' || pz) && t.nextDue) ? (pz ? fmt(t.nextDue - ref) + ' (paused)' : fmt(t.nextDue - now) + ' (' + new Date(t.nextDue).toLocaleTimeString() + ')') + nowAct(t) + nextAct(t) : '';
 }
 var pip = null, pipRows = [], popPending = false, pipFitN = -1, pipNeedFit = false;
 function openPop(auto) {
@@ -789,7 +800,7 @@ function openPop(auto) {
 function fitPop(force) {
   var n = 0, H, dh, w = pip;
   if (!w || w.closed) { return; }
-  timers.forEach(function (t) { if (t.phase === 'running' || t.ack) { n++; } });
+  timers.forEach(function (t) { if (t.phase === 'running' || t.phase === 'paused' || t.ack) { n++; } });
   if (n === pipFitN && !force) { return; }
   H = 34 + (n > 0 ? 56 * n : 46);
   dh = H - w.innerHeight;
@@ -804,13 +815,13 @@ function updatePop(now) {
   if (pip && pip.closed) { pip = null; pipRows = []; }
   if (!pip || !pipRows.length) { return; }
   timers.forEach(function (t, k) {
-    var o = pipRows[k], on = (t.phase === 'running' || t.ack);
+    var o = pipRows[k], on = (t.phase === 'running' || t.phase === 'paused' || t.ack);
     o.r.style.display = on ? 'flex' : 'none';
     if (!on) { return; }
     any = true;
     o.n.textContent = label(t) + (t.ack && t.action ? ' - ' + t.action : (t.cur ? ' - ' + t.cur : ''));
     o.i.textContent = t.ack ? (t.alarmText + (t.phase === 'finished' ? ' - finished' : '')) :
-      ('Next alarm in ' + fmt(t.nextDue - now) + nextAct(t).replace('\n', ' - ') + (t.count ? ('   |   left ' + fmt(t.start + endMsOf(t) - now)) : ''));
+      ((t.phase === 'paused' ? 'Paused - next alarm in ' : 'Next alarm in ') + fmt(t.nextDue - ((t.phase === 'paused' && t.pausedAt) ? t.pausedAt : now)) + nextAct(t).replace('\n', ' - ') + (t.count ? ('   |   left ' + fmt(t.start + endMsOf(t) - ((t.phase === 'paused' && t.pausedAt) ? t.pausedAt : now))) : ''));
     o.r.className = t.ack ? 'r a' : 'r';
     o.b.style.display = t.ack ? '' : 'none';
   });
@@ -1179,7 +1190,7 @@ function addRow(i) {
     '<label class="file">Stop after <input type="number" class="num cut" min="0" step="1" value="15"> s (0 = whole file)</label>' +
     '<input type="file" class="fin" hidden></div>' +
     '<div class="webbox" hidden><select class="web"></select> <input type="text" class="url" placeholder="https://.../sound.mp3" hidden><div class="wmsg file"></div><label class="file">Stop after <input type="number" class="num wcut" min="0" step="1" value="15"> s (0 = whole sound)</label></div></td>' +
-    '<td><button type="button" class="go st">Start</button> <button type="button" class="sp">Stop</button> <span class="rsg"><button type="button" class="rs">Reset</button><button type="button" class="rsm" title="More reset options">&#9662;</button></span></td>' +
+    '<td><button type="button" class="go st">Start</button> <button type="button" class="pz" title="Pause this timer">Pause</button> <button type="button" class="sp">Stop</button> <span class="rsg"><button type="button" class="rs">Reset</button><button type="button" class="rsm" title="More reset options">&#9662;</button></span></td>' +
     '<td><span class="stt s-Ready">Ready</span><div class="msg"></div></td>' +
     '<td><progress class="pg" max="1" value="0"></progress> <span class="pc"></span></td>' +
     '<td class="nx"></td><td class="lf"></td><td class="rg"></td>';
@@ -1188,7 +1199,7 @@ function addRow(i) {
         n: 0, rung: 0, missed: 0, count: 0, intervalMs: 0, start: 0, nextDue: 0 };
   timers.push(t);
   t.q('.st').onclick = function () { start(t); save(); };
-  t.q('.sp').onclick = function () { stopTimer(t); };
+  t.q('.sp').onclick = function () { stopTimer(t); }; t.q('.pz').onclick = function () { pauseResume(t); tick(); };
   t.q('.rs').onclick = function () { resetTimer(t); tick(); }; t.q('.rsm').onclick = function (e) { e.stopPropagation(); if (!rsMenu.hidden && rsTimer === t) { closeRsMenu(); } else { openRsMenu(t, t.q('.rsm')); } };
   t.q('.rmf').onclick = function () { clearFile(t); };
   t.q('.alb').onchange = function () {
@@ -1275,7 +1286,7 @@ chkNote.onchange = function () {
 chkWake.onchange = wake;
 document.addEventListener('visibilitychange', function () { if (!document.hidden) { wl = null; wake(); } });
 window.onbeforeunload = function () {
-  var busy = timers.some(function (t) { return t.phase === 'running' || t.ring; });
+  var busy = timers.some(function (t) { return t.phase === 'running' || t.phase === 'paused' || t.ring; });
   return busy ? 'Timers are running. Leaving this page will stop them.' : undefined;
 };
 
