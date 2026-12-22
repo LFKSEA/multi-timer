@@ -68,6 +68,9 @@ input.ev[hidden], select.evu[hidden], textarea.act[hidden], .stb[hidden], .stsum
 .sb { background:#fff; border:3px solid #2f6fb3; border-radius:12px; padding:16px 20px; width:1000px; max-width:96vw; max-height:88vh; display:flex; flex-direction:column; box-shadow:0 8px 40px rgba(0,0,0,0.4); }
 .sb h2 { margin:0 0 8px; color:#2f6fb3; font-size:22px; } .sbo { display:flex; flex-wrap:wrap; gap:14px; align-items:center; margin-bottom:8px; } .sbt { overflow:auto; }
 #sbTab { width:100%; } #sbTab input.sa { width:100%; min-width:400px; box-sizing:border-box; } #sbTab input.sv { width:90px; } #sbTab td.n { width:28px; text-align:center; } #sbTab td.b { white-space:nowrap; } #sbTab td.k { white-space:nowrap; } .sc { font-weight:600; color:#0E3F22; } .sc.done { font-weight:400; color:#777777; } #sbTab td.r { white-space:nowrap; }
+#cfBox { position:fixed; inset:0; background:rgba(0,0,0,0.45); display:flex; align-items:center; justify-content:center; z-index:70; } #cfBox[hidden] { display:none; }
+.cf { background:#fff; border:3px solid #c97a5f; border-radius:12px; padding:16px 20px; width:520px; max-width:92vw; box-shadow:0 8px 40px rgba(0,0,0,0.4); } .cf h2 { margin:0 0 8px; color:#9b3d1f; font-size:21px; } .cf p { margin:0 0 16px; font-size:16px; line-height:1.4; }
+.cfb { display:flex; flex-wrap:wrap; gap:10px; justify-content:flex-end; } .cfb button { font-size:15px; padding:6px 14px; } .cfb button:focus { outline:3px solid #2f6fb3; outline-offset:2px; } .cfb button.y { background:#FFE08A; border-color:#c9a227; font-weight:600; } .cfb button.n { background:#F7B09A; border-color:#c97a5f; font-weight:600; }
 .sr { font-weight:600; } .sr.bad { color:#c0392b; } .sbn { margin:8px 0; font-size:13px; color:#333; } .sbb { display:flex; gap:10px; justify-content:space-between; } .sb button { font-size:15px; padding:6px 14px; }
 td.nx { white-space:pre-line; }
 #infoBox { position:fixed; inset:0; background:rgba(0,0,0,0.45); display:flex; align-items:center; justify-content:center; z-index:40; }
@@ -84,7 +87,7 @@ td.nx { white-space:pre-line; }
 </style>
 </head>
 <body>
-<h1>Cooking Multi-Timer <small style="font-size:12px;color:#888;font-weight:400">version R101</small></h1>
+<h1>Cooking Multi-Timer <small style="font-size:12px;color:#888;font-weight:400">version R103</small></h1>
 
 
 
@@ -144,7 +147,7 @@ td.nx { white-space:pre-line; }
 <ul>
 <li><b>Start</b> begins that timer. Once a timer has run, finished or been stopped, the button reads <b>Restart</b>: it runs the timer again from the beginning with the same settings, or with any changes you make to the boxes first. If a choice is missing, a message under Status says which one.</li>
 <li><b>Pause</b> freezes a running timer, for example when a step is taking longer than planned. Status shows Paused, any ringing alarm is silenced, and the countdowns stand still. Press <b>Resume</b> (the same button) and every remaining alarm moves later by the time you spent paused, so the gaps between the remaining steps stay the same. You can pause and resume as often as you like. A paused timer is not kept if you reload the page.</li>
-<li><b>Stop</b> ends the timer and silences it. It also ends a paused timer.</li>
+<li><b>Stop</b> ends the timer and silences it. It also ends a paused timer. If the timer is running or paused, a warning asks first, with the safe choice highlighted: for a paused timer choose <b>Resume</b> to carry on, for a running timer choose <b>Keep running</b> or <b>Pause instead</b>. <b>Restart</b> and <b>Stop all</b> ask in the same way. Press Escape to close a warning without changing anything. To skip the warning, hold <b>Shift</b> while you click <b>Stop</b>, <b>Restart</b> or <b>Stop all</b>: it then acts at once. Shift+click does not work on a touch screen.</li>
 <li><b>Reset</b> stops the timer, clears its progress and empties Timer Label, Action, Interval Time (or the steps), Total Time and the unit boxes. It sets Ring Timing to At the end only and Ring Repeat to Until silenced, and keeps the Ring Sound. The small ▾ button beside Reset opens two choices: <b>Reset, keep sound</b> (same as Reset) and <b>Reset + sound</b>, which also clears the Ring Sound, any chosen audio file or web address, and the Stop after boxes (back to 15 s).</li>
 <li><b>Start all</b>, <b>Stop all</b>, <b>Reset all</b> and <b>Silence all</b> in the top bar work on every timer. The small ▾ beside <b>Reset all</b> offers the same two choices for every timer: keep the sounds, or clear them too.</li>
 </ul>
@@ -190,6 +193,7 @@ td.nx { white-space:pre-line; }
 <li>Reload the page (Cmd+Shift+R on a Mac) if it looks out of date. The version number is beside the title.</li>
 </ul>
 </div><div class="abtn"><button type="button" class="go" id="infoClose">Close</button></div></div></div>
+<div id="cfBox" hidden><div class="cf"><h2 id="cfTitle"></h2><p id="cfMsg"></p><div class="cfb" id="cfBtns"></div></div></div>
 <div id="stepBox" hidden><div class="sb"><h2 id="sbTitle">Steps</h2>
 <div class="sbo"><label>Time unit <select id="sbUnit"><option value="seconds">seconds</option><option value="minutes">minutes</option><option value="hours">hours</option></select></label> <label>Times are <select id="sbBasis"><option value="gap">the wait after the previous step</option><option value="start">counted from the start</option></select></label></div>
 <div class="sbt"><table id="sbTab"><thead><tr><th>#</th><th>Step (action)</th><th id="sbHd">Wait</th><th>Rings at</th><th>Clock time</th><th></th></tr></thead><tbody id="sbBody"></tbody></table></div>
@@ -719,6 +723,49 @@ function stopTimer(t) {
   stopRing(t);
   if (t.phase === 'running' || t.phase === 'paused') { t.phase = 'stopped'; t.nextDue = 0; t.pausedAt = 0; }
 }
+/* Warning pop-up: asks before a running or paused timer is stopped or restarted. Each choice is { t: button text, c: style class, f: what to do }. The FIRST button is the safe one and has the focus. Escape or a click outside closes the pop-up and changes nothing. It does not freeze the page, so the timers keep running while it is open. */
+var cfBox = document.getElementById('cfBox'), cfTitle = document.getElementById('cfTitle'), cfMsg = document.getElementById('cfMsg'), cfBtns = document.getElementById('cfBtns');
+function cfClose() { cfBox.hidden = true; }
+function cfAsk(title, msg, choices) {
+  var first = null;
+  cfTitle.textContent = title; cfMsg.textContent = msg;
+  while (cfBtns.firstChild) { cfBtns.removeChild(cfBtns.firstChild); }
+  choices.forEach(function (ch) {
+    var b = document.createElement('button');
+    b.type = 'button'; b.textContent = ch.t; if (ch.c) { b.className = ch.c; }
+    b.onclick = function () { cfClose(); if (ch.f) { ch.f(); } };
+    cfBtns.appendChild(b);
+    if (!first) { first = b; }
+  });
+  cfBox.hidden = false; first.focus();
+}
+cfBox.onclick = function (e) { if (e.target === cfBox) { cfClose(); } };
+document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !cfBox.hidden) { cfClose(); } });
+function cfResume(t) { return function () { if (t.phase === 'paused') { pauseResume(t); tick(); } }; }
+function cfPause(t) { return function () { if (t.phase === 'running') { pauseResume(t); tick(); } }; }
+function askStop(t) {
+  var p = (t.phase === 'paused');
+  if (t.phase !== 'running' && !p) { stopTimer(t); return; }
+  cfAsk(p ? 'Stop the paused timer?' : 'Stop the running timer?',
+    label(t) + ' is ' + (p ? 'paused' : 'running') + '. Stopping ends it, and Restart would begin again from the start, so you would lose your place. ' + (p ? 'To carry on where you left off, choose Resume.' : 'To keep your place, choose Pause instead.'),
+    p ? [{ t: 'Resume', c: 'y', f: cfResume(t) }, { t: 'Keep paused' }, { t: 'Stop timer', c: 'n', f: function () { stopTimer(t); tick(); } }]
+      : [{ t: 'Keep running' }, { t: 'Pause instead', c: 'y', f: cfPause(t) }, { t: 'Stop timer', c: 'n', f: function () { stopTimer(t); tick(); } }]);
+}
+function askRestart(t) {
+  var p = (t.phase === 'paused'), go = function () { start(t); save(); };
+  if (t.phase !== 'running' && !p) { go(); return; }
+  cfAsk('Restart the ' + (p ? 'paused' : 'running') + ' timer?',
+    label(t) + ' is ' + (p ? 'paused' : 'running') + '. Restart begins again from the start and clears its progress and any time paused. ' + (p ? 'To carry on where you left off, choose Resume.' : 'To leave it running, choose Keep running.'),
+    p ? [{ t: 'Resume', c: 'y', f: cfResume(t) }, { t: 'Keep paused' }, { t: 'Restart from the start', c: 'n', f: go }]
+      : [{ t: 'Keep running' }, { t: 'Restart from the start', c: 'n', f: go }]);
+}
+function askStopAll() {
+  var run = 0, pau = 0;
+  timers.forEach(function (t) { if (t.phase === 'running') { run++; } else if (t.phase === 'paused') { pau++; } });
+  if (!run && !pau) { timers.forEach(stopTimer); return; }
+  cfAsk('Stop all timers?', 'Timers running: ' + run + '. Timers paused: ' + pau + '. Stopping ends them, and each one would have to be restarted from the start.',
+    [{ t: 'Keep going' }, { t: 'Stop all', c: 'n', f: function () { timers.forEach(stopTimer); tick(); } }]);
+}
 /* Pause / Resume: while paused the clock stands still; on Resume every remaining alarm moves later by the time spent paused. */
 function pauseResume(t) {
   var d;
@@ -782,7 +829,7 @@ function draw(t, now) {
   var st = t.ring ? 'Ringing' : NAMES[t.phase], ref = (t.phase === 'paused' && t.pausedAt) ? t.pausedAt : now, pz = (t.phase === 'paused');
   var live = (t.phase === 'running' || t.phase === 'finished' || pz);
   var s = t.q('.stt'), p;
-  s.textContent = st; t.q('.pz').textContent = pz ? 'Resume' : 'Pause'; t.q('.pz').title = pz ? 'Resume this timer (the remaining alarms move later by the time paused)' : 'Pause this timer'; t.q('.pz').disabled = !(t.phase === 'running' || pz); t.q('.st').textContent = (t.phase === 'ready') ? 'Start' : 'Restart'; t.q('.st').title = (t.phase === 'ready') ? 'Start this timer' : 'Run this timer again from the beginning';
+  s.textContent = st; t.q('.pz').textContent = pz ? 'Resume' : 'Pause'; t.q('.pz').title = pz ? 'Resume this timer (the remaining alarms move later by the time paused)' : 'Pause this timer'; t.q('.pz').disabled = !(t.phase === 'running' || pz); t.q('.st').textContent = (t.phase === 'ready') ? 'Start' : 'Restart'; t.q('.st').title = (t.phase === 'ready') ? 'Start this timer' : 'Run this timer again from the beginning. If it is running or paused, a warning asks first. Shift+click restarts without asking.';
   s.className = 'stt s-' + st; s.parentNode.classList.toggle('sty', st === 'Ringing');
   t.tr.className = t.ring ? 'ring' : '';
   paintRow(t);
@@ -1248,8 +1295,8 @@ function addRow(i) {
   t = { i: i, tr: tr, q: function (s) { return tr.querySelector(s); }, phase: 'ready', ring: null, buffer: null,
         n: 0, rung: 0, missed: 0, count: 0, intervalMs: 0, start: 0, nextDue: 0 };
   timers.push(t);
-  t.q('.st').onclick = function () { start(t); save(); };
-  t.q('.sp').onclick = function () { stopTimer(t); }; t.q('.pz').onclick = function () { pauseResume(t); tick(); };
+  t.q('.st').onclick = function (e) { if (e && e.shiftKey) { start(t); save(); } else { askRestart(t); } };
+  t.q('.sp').onclick = function (e) { if (e && e.shiftKey) { stopTimer(t); tick(); } else { askStop(t); } }; t.q('.sp').title = 'Stop this timer. If it is running or paused, a warning asks first. Shift+click stops without asking.'; t.q('.pz').onclick = function () { pauseResume(t); tick(); };
   t.q('.rs').onclick = function () { resetTimer(t); tick(); }; t.q('.rsm').onclick = function (e) { e.stopPropagation(); if (!rsMenu.hidden && rsTimer === t) { closeRsMenu(); } else { openRsMenu(t, t.q('.rsm')); } };
   t.q('.rmf').onclick = function () { clearFile(t); };
   t.q('.alb').onchange = function () {
@@ -1312,7 +1359,7 @@ document.getElementById('startAll').onclick = function () {
   });
   save();
 };
-document.getElementById('stopAll').onclick = function () { timers.forEach(stopTimer); };
+document.getElementById('stopAll').onclick = function (e) { if (e && e.shiftKey) { timers.forEach(stopTimer); tick(); } else { askStopAll(); } }; document.getElementById('stopAll').title = 'Stop every timer. If any is running or paused, a warning asks first. Shift+click stops all without asking.';
 document.getElementById('popOut').onclick = function () { openPop(false); };
 var infoBox = document.getElementById('infoBox');
 document.getElementById('infoBtn').onclick = function () { infoBox.hidden = false; };
